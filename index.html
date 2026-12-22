@@ -13,24 +13,49 @@
   <style>
     :root {
       --bmw-black: #0D1117;
+      --bmw-carbon: #12171F;
       --bmw-blue: #1C69D4;
       --bmw-blue-hover: #1553AA;
     }
+
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #F4F5F7;
       color: #1E293B;
       -webkit-font-smoothing: antialiased;
     }
-    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
     .bmw-accent-bar {
       height: 3px;
       background: linear-gradient(90deg, #0066B1 0%, #0066B1 33.3%, #1C305C 33.3%, #1C305C 66.6%, #D32F2F 66.6%, #D32F2F 100%);
     }
+
+    /* Motorsport login surface */
+    .bmw-login-bg {
+      background-color: #090C10;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        radial-gradient(circle at 80% 15%, rgba(28, 105, 212, 0.16), transparent 48%),
+        radial-gradient(circle at 15% 85%, rgba(211, 47, 47, 0.08), transparent 45%);
+      background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%;
+    }
+
+    .bmw-panel {
+      background: rgba(15, 20, 28, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #FFFFFF !important; }
     }
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #F1F5F9; }
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
@@ -39,225 +64,384 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP BAR -->
-  <header class="bg-[#0D1117] text-white no-print sticky top-0 z-30 shadow-sm">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5 shrink-0">
-        <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
-          <circle cx="32" cy="32" r="30" fill="#0D1117" stroke="#FFFFFF" stroke-width="2.5"/>
-          <circle cx="32" cy="32" r="20" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
-          <path d="M32 12 A20 20 0 0 0 12 32 H32 V12 Z" fill="#1C69D4"/>
-          <path d="M32 52 A20 20 0 0 0 52 32 H32 V52 Z" fill="#1C69D4"/>
-          <circle cx="32" cy="32" r="20" stroke="#0D1117" stroke-width="1.5"/>
-          <line x1="32" y1="12" x2="32" y2="52" stroke="#0D1117" stroke-width="1.5"/>
-          <line x1="12" y1="32" x2="52" y2="32" stroke="#0D1117" stroke-width="1.5"/>
-        </svg>
-        <div class="leading-tight">
-          <div class="flex items-center gap-2">
-            <span class="font-bold tracking-tight text-[15px] text-white">BMW Parts Control</span>
-            <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded bg-white/10 text-slate-300 border border-white/10">Pós-Vendas</span>
+  <!-- ==================== LOGIN GATE ==================== -->
+  <section id="auth-gate" class="bmw-login-bg fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div class="w-full max-w-4xl bmw-panel rounded-md overflow-hidden text-white">
+      <div class="bmw-accent-bar"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12">
+        <!-- Left Motorsport Briefing Column -->
+        <div class="lg:col-span-5 bg-[#0B0E14] p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-3.5">
+              <!-- BMW Roundel SVG -->
+              <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+                <circle cx="32" cy="32" r="30" fill="#0D1117" stroke="#FFFFFF" stroke-width="2.5"/>
+                <circle cx="32" cy="32" r="20" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+                <path d="M32 12 A20 20 0 0 0 12 32 H32 V12 Z" fill="#1C69D4"/>
+                <path d="M32 52 A20 20 0 0 0 52 32 H32 V52 Z" fill="#1C69D4"/>
+                <circle cx="32" cy="32" r="20" stroke="#0D1117" stroke-width="1.5"/>
+                <line x1="32" y1="12" x2="32" y2="52" stroke="#0D1117" stroke-width="1.5"/>
+                <line x1="12" y1="32" x2="52" y2="32" stroke="#0D1117" stroke-width="1.5"/>
+              </svg>
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#4C8DF6]">Pós-Vendas &amp; Peças</div>
+                <h1 class="text-lg font-bold tracking-tight text-white">BMW Parts Control</h1>
+              </div>
+            </div>
+
+            <p class="mt-5 text-sm font-semibold text-slate-100">Saga BMW Goiânia</p>
+            <p class="mt-2 text-xs leading-relaxed text-slate-400">
+              Controle operacional de Ordens de Venda (OV), acompanhamento IDS, prazos de faturamento, chegadas e relatórios de pós-vendas.
+            </p>
+
+            <div class="mt-6 pt-5 border-t border-white/10 space-y-2.5 text-xs text-slate-300">
+              <div class="flex items-center gap-2.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#1C69D4]"></span>
+                <span>Acesso restrito por e-mail e senha</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#1C305C]"></span>
+                <span>Base limpa: cada pedido é criado por você</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#D32F2F]"></span>
+                <span>Monitoramento de ciclo IDS e previsão (+7d)</span>
+              </div>
+            </div>
           </div>
-          <p class="text-[11px] text-slate-400">Saga BMW Goiânia</p>
+
+          <div class="mt-8 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-slate-500">
+            <span>SAGA BMW GOIÂNIA</span>
+            <span>AUTH v2</span>
+          </div>
+        </div>
+
+        <!-- Right Email / Password Form Column -->
+        <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-6">
+            <div>
+              <h2 id="auth-mode-title" class="text-base font-bold text-white">Entrar na Conta</h2>
+              <p id="auth-mode-subtitle" class="text-xs text-slate-400 mt-0.5">Use seu e-mail corporativo ou pessoal cadastrado no Firebase.</p>
+            </div>
+            <div class="flex rounded bg-white/5 p-0.5 border border-white/10 text-xs">
+              <button type="button" id="tab-auth-login" onclick="setAuthMode('login')" class="px-3 py-1 rounded font-semibold bg-[#1C69D4] text-white cursor-pointer transition">
+                Entrar
+              </button>
+              <button type="button" id="tab-auth-register" onclick="setAuthMode('register')" class="px-3 py-1 rounded font-medium text-slate-300 hover:text-white cursor-pointer transition">
+                Criar Conta
+              </button>
+            </div>
+          </div>
+
+          <!-- Error / Status Alert inside Login Card -->
+          <div id="auth-error-box" class="hidden mb-4 px-3.5 py-2.5 rounded bg-rose-950/90 border border-rose-500/40 text-rose-200 text-xs flex items-start gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
+            <span id="auth-error-text"></span>
+          </div>
+
+          <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+            <div>
+              <label for="auth-email" class="block text-xs font-semibold text-slate-300 mb-1.5">E-mail</label>
+              <div class="relative">
+                <i data-lucide="mail" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input
+                  type="email"
+                  id="auth-email"
+                  required
+                  autocomplete="email"
+                  placeholder="consultor@sagabmw.com.br"
+                  class="w-full pl-9 pr-3.5 py-2.5 text-sm rounded bg-[#0A0E14] border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-[#1C69D4]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="auth-password" class="block text-xs font-semibold text-slate-300 mb-1.5">Senha</label>
+              <div class="relative">
+                <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input
+                  type="password"
+                  id="auth-password"
+                  required
+                  minlength="6"
+                  autocomplete="current-password"
+                  placeholder="Mínimo de 6 caracteres"
+                  class="w-full pl-9 pr-10 py-2.5 text-sm rounded bg-[#0A0E14] border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-[#1C69D4]"
+                />
+                <button type="button" onclick="togglePasswordVisibility()" title="Mostrar ou ocultar senha" class="text-slate-400 hover:text-white absolute right-2.5 top-1/2 -translate-y-1/2 p-1 cursor-pointer">
+                  <i id="eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="auth-confirm-wrap" class="hidden">
+              <label for="auth-password-confirm" class="block text-xs font-semibold text-slate-300 mb-1.5">Confirmar Senha</label>
+              <div class="relative">
+                <i data-lucide="shield-check" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input
+                  type="password"
+                  id="auth-password-confirm"
+                  minlength="6"
+                  autocomplete="new-password"
+                  placeholder="Repita a senha"
+                  class="w-full pl-9 pr-3.5 py-2.5 text-sm rounded bg-[#0A0E14] border border-white/15 text-white placeholder-slate-500 focus:outline-none focus:border-[#1C69D4]"
+                />
+              </div>
+            </div>
+
+            <div class="pt-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <button
+                type="submit"
+                id="auth-submit-btn"
+                class="w-full sm:w-auto bg-[#1C69D4] hover:bg-[#1553AA] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider px-6 py-3 rounded flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                <i data-lucide="log-in" class="w-4 h-4"></i>
+                <span id="auth-submit-label">Acessar Sistema</span>
+              </button>
+
+              <button
+                type="button"
+                id="auth-reset-btn"
+                onclick="handlePasswordReset()"
+                class="text-xs text-slate-400 hover:text-white underline underline-offset-4 cursor-pointer text-left sm:text-right"
+              >
+                Esqueci minha senha
+              </button>
+            </div>
+          </form>
         </div>
       </div>
+    </div>
+  </section>
 
-      <nav class="hidden md:flex items-center h-full gap-1">
-        <button onclick="setTab('dashboard')" id="nav-dashboard" class="nav-btn h-full px-4 text-[13px] font-medium border-b-2 border-[#1C69D4] text-white flex items-center gap-1.5 transition cursor-pointer">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
-        </button>
-        <button onclick="setTab('completed')" id="nav-completed" class="nav-btn h-full px-4 text-[13px] font-medium border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-1.5 transition cursor-pointer">
-          <i data-lucide="check-circle-2" class="w-4 h-4"></i> Finalizados
-          <span id="nav-completed-badge" class="ml-0.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-slate-200">0</span>
-        </button>
-        <button onclick="setTab('reports')" id="nav-reports" class="nav-btn h-full px-4 text-[13px] font-medium border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-1.5 transition cursor-pointer">
-          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Relatório Pós-Vendas
-        </button>
-      </nav>
+  <!-- ==================== PROTECTED APPLICATION SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex-col">
 
-      <div class="flex items-center gap-2 shrink-0">
-        <div class="hidden lg:flex items-center gap-1.5 bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[11px] text-slate-300 font-mono">
-          <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
-          <span>21/12/2026</span>
+    <!-- TOP BAR -->
+    <header class="bg-[#0D1117] text-white no-print sticky top-0 z-30 shadow-sm">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 shrink-0">
+          <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+            <circle cx="32" cy="32" r="30" fill="#0D1117" stroke="#FFFFFF" stroke-width="2.5"/>
+            <circle cx="32" cy="32" r="20" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+            <path d="M32 12 A20 20 0 0 0 12 32 H32 V12 Z" fill="#1C69D4"/>
+            <path d="M32 52 A20 20 0 0 0 52 32 H32 V52 Z" fill="#1C69D4"/>
+            <circle cx="32" cy="32" r="20" stroke="#0D1117" stroke-width="1.5"/>
+            <line x1="32" y1="12" x2="32" y2="52" stroke="#0D1117" stroke-width="1.5"/>
+            <line x1="12" y1="32" x2="52" y2="32" stroke="#0D1117" stroke-width="1.5"/>
+          </svg>
+          <div class="leading-tight">
+            <div class="flex items-center gap-2">
+              <span class="font-bold tracking-tight text-[15px] text-white">BMW Parts Control</span>
+              <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded bg-white/10 text-slate-300 border border-white/10">Pós-Vendas</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Saga BMW Goiânia</p>
+          </div>
         </div>
-        <button onclick="openNewOrderModal()" class="bg-[#1C69D4] hover:bg-[#1553AA] text-white text-xs font-semibold px-3.5 py-2 rounded flex items-center gap-1.5 transition cursor-pointer">
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Novo Pedido
-        </button>
+
+        <nav class="hidden md:flex items-center h-full gap-1">
+          <button onclick="setTab('dashboard')" id="nav-dashboard" class="nav-btn h-full px-4 text-[13px] font-medium border-b-2 border-[#1C69D4] text-white flex items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+          </button>
+          <button onclick="setTab('completed')" id="nav-completed" class="nav-btn h-full px-4 text-[13px] font-medium border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i> Finalizados
+            <span id="nav-completed-badge" class="ml-0.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-slate-200">0</span>
+          </button>
+          <button onclick="setTab('reports')" id="nav-reports" class="nav-btn h-full px-4 text-[13px] font-medium border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Relatório Pós-Vendas
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="user-email-badge" class="hidden xl:inline-block text-[11px] font-mono text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1.5 rounded max-w-[210px] truncate"></span>
+          <div class="hidden lg:flex items-center gap-1.5 bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[11px] text-slate-300 font-mono">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+            <span id="header-date-label">22/12/2026</span>
+          </div>
+          <button onclick="openNewOrderModal()" class="bg-[#1C69D4] hover:bg-[#1553AA] text-white text-xs font-semibold px-3.5 py-2 rounded flex items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Novo Pedido
+          </button>
+          <button onclick="handleSignOut()" title="Sair da conta" class="bg-white/10 hover:bg-white/15 text-slate-200 border border-white/10 text-xs font-medium px-2.5 py-2 rounded flex items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Sair</span>
+          </button>
+        </div>
       </div>
-    </div>
-    <div class="flex md:hidden border-t border-white/10 overflow-x-auto px-2">
-      <button onclick="setTab('dashboard')" id="mnav-dashboard" class="mnav-btn px-3 py-2 text-xs font-medium text-white border-b-2 border-[#1C69D4] shrink-0">Dashboard</button>
-      <button onclick="setTab('completed')" id="mnav-completed" class="mnav-btn px-3 py-2 text-xs font-medium text-slate-400 border-b-2 border-transparent shrink-0">Finalizados</button>
-      <button onclick="setTab('reports')" id="mnav-reports" class="mnav-btn px-3 py-2 text-xs font-medium text-slate-400 border-b-2 border-transparent shrink-0">Relatório</button>
-    </div>
-    <div class="bmw-accent-bar"></div>
-  </header>
+      <div class="flex md:hidden border-t border-white/10 overflow-x-auto px-2">
+        <button onclick="setTab('dashboard')" id="mnav-dashboard" class="mnav-btn px-3 py-2 text-xs font-medium text-white border-b-2 border-[#1C69D4] shrink-0">Dashboard</button>
+        <button onclick="setTab('completed')" id="mnav-completed" class="mnav-btn px-3 py-2 text-xs font-medium text-slate-400 border-b-2 border-transparent shrink-0">Finalizados</button>
+        <button onclick="setTab('reports')" id="mnav-reports" class="mnav-btn px-3 py-2 text-xs font-medium text-slate-400 border-b-2 border-transparent shrink-0">Relatório</button>
+      </div>
+      <div class="bmw-accent-bar"></div>
+    </header>
 
-  <!-- MAIN -->
-  <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-5">
+    <!-- MAIN -->
+    <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-5">
 
-    <!-- ==================== TAB 1: DASHBOARD ==================== -->
-    <section id="tab-dashboard" class="space-y-4">
-      <div class="bg-white rounded-md border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
-          <h2 class="text-[15px] font-bold text-slate-900">Pedidos em Andamento</h2>
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="space-y-4">
+        <div class="bg-white rounded-md border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
+            <h2 class="text-[15px] font-bold text-slate-900">Pedidos em Andamento</h2>
 
-          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="dash-search" oninput="renderPriorityTable()" placeholder="Buscar OV, cliente, chassi..." class="pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded bg-white focus:outline-none focus:border-[#1C69D4] w-48 sm:w-56" />
+              </div>
+              <select id="filter-consultor" onchange="renderPriorityTable()" class="text-xs border border-slate-300 rounded px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#1C69D4]">
+                <option value="">Todos os Consultores</option>
+              </select>
+              <select id="filter-vehicle" onchange="renderPriorityTable()" class="text-xs border border-slate-300 rounded px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#1C69D4]">
+                <option value="">Todos os Veículos</option>
+              </select>
+              <select id="filter-status" onchange="renderPriorityTable()" class="text-xs border border-slate-300 rounded px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#1C69D4]">
+                <option value="">Todas as Situações</option>
+                <option value="REABRIR_IDS">Alerta 11º Dia (Reabrir IDS)</option>
+                <option value="IDS_AGUARDANDO_FATURAMENTO">Aguardando Faturamento (IDS)</option>
+                <option value="IDS_AGUARDANDO_RETORNO">IDS Aguardando Retorno</option>
+                <option value="IDS_COM_PREVISAO">IDS c/ Previsão Informada</option>
+                <option value="AGUARDANDO_FATURAMENTO_BRASIL">Aguardando Faturamento (Brasil)</option>
+                <option value="FATURAMENTO_PARCIAL">Faturamento Parcial</option>
+                <option value="FATURAMENTO_COMPLETO">Faturado — Aguardando Chegada</option>
+                <option value="CHEGADA_PARCIAL">Chegada Parcial</option>
+              </select>
+              <select id="sort-mode" onchange="renderPriorityTable()" class="text-xs border border-slate-300 rounded px-2.5 py-1.5 bg-slate-50 font-medium text-slate-700 focus:outline-none focus:border-[#1C69D4]">
+                <option value="arrival_asc">Chegada mais próxima</option>
+                <option value="arrival_desc">Chegada mais distante</option>
+                <option value="ov_asc">Nº OV (crescente)</option>
+                <option value="customer_asc">Cliente (A–Z)</option>
+              </select>
+              <button onclick="clearDashFilters()" id="btn-clear-filters" class="hidden text-xs text-slate-600 hover:text-slate-900 border border-slate-300 px-2.5 py-1.5 rounded bg-slate-50 cursor-pointer">
+                Limpar
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">OV</th>
+                  <th class="py-3 px-4">Cliente</th>
+                  <th class="py-3 px-4">Veículo / Chassi</th>
+                  <th class="py-3 px-4">Consultor</th>
+                  <th class="py-3 px-4">IDS / 11º Dia</th>
+                  <th class="py-3 px-4">Previsão</th>
+                  <th class="py-3 px-4">Situação</th>
+                </tr>
+              </thead>
+              <tbody id="priority-tbody" class="divide-y divide-slate-200/70 text-[13px]"></tbody>
+            </table>
+          </div>
+          <div id="dash-footer" class="px-5 py-2.5 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: FINALIZADOS ==================== -->
+      <section id="tab-completed" class="hidden space-y-4">
+        <div class="bg-white rounded-md border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-[15px] font-bold text-slate-900 mr-2">Pedidos Finalizados</h2>
+              <button onclick="setCompletedStage('ALL')" id="stage-btn-ALL" class="stage-btn text-xs font-semibold px-3 py-1.5 rounded border bg-[#0D1117] text-white border-[#0D1117] cursor-pointer">
+                Todos (<span id="count-comp-all">0</span>)
+              </button>
+              <button onclick="setCompletedStage('NO_ESTOQUE')" id="stage-btn-NO_ESTOQUE" class="stage-btn text-xs font-semibold px-3 py-1.5 rounded border bg-white text-slate-700 border-slate-300 hover:bg-slate-50 cursor-pointer">
+                No Estoque / Aguardando Oficina (<span id="count-comp-estoque">0</span>)
+              </button>
+              <button onclick="setCompletedStage('APLICADO_NO_CARRO')" id="stage-btn-APLICADO_NO_CARRO" class="stage-btn text-xs font-semibold px-3 py-1.5 rounded border bg-white text-slate-700 border-slate-300 hover:bg-slate-50 cursor-pointer">
+                Aplicado no Carro / Entregue (<span id="count-comp-aplicado">0</span>)
+              </button>
+            </div>
+
             <div class="relative">
               <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
-              <input type="text" id="dash-search" oninput="renderPriorityTable()" placeholder="Buscar OV, cliente, chassi..." class="pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded bg-white focus:outline-none focus:border-[#1C69D4] w-48 sm:w-56" />
+              <input type="text" id="comp-search" oninput="renderCompletedTable()" placeholder="Buscar OV, cliente, chassi..." class="pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded bg-white focus:outline-none focus:border-[#1C69D4] w-52" />
             </div>
-            <select id="filter-consultor" onchange="renderPriorityTable()" class="text-xs border border-slate-300 rounded px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#1C69D4]">
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">OV</th>
+                  <th class="py-3 px-4">Cliente</th>
+                  <th class="py-3 px-4">Veículo / Chassi</th>
+                  <th class="py-3 px-4">Consultor</th>
+                  <th class="py-3 px-4">Chegada</th>
+                  <th class="py-3 px-4">Etapa Pós-Chegada</th>
+                  <th class="py-3 px-4 text-right">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="completed-tbody" class="divide-y divide-slate-100 text-[13px]"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: RELATÓRIO PÓS-VENDAS ==================== -->
+      <section id="tab-reports" class="hidden space-y-4">
+        <div class="bg-white rounded-md border border-slate-200 shadow-xs px-5 py-3.5 no-print flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <select id="rep-consultor" onchange="renderReport()" class="border border-slate-300 rounded px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#1C69D4]">
               <option value="">Todos os Consultores</option>
             </select>
-            <select id="filter-vehicle" onchange="renderPriorityTable()" class="text-xs border border-slate-300 rounded px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#1C69D4]">
-              <option value="">Todos os Veículos</option>
-            </select>
-            <select id="filter-status" onchange="renderPriorityTable()" class="text-xs border border-slate-300 rounded px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#1C69D4]">
-              <option value="">Todas as Situações</option>
-              <option value="REABRIR_IDS">Alerta 11º Dia (Reabrir IDS)</option>
-              <option value="IDS_AGUARDANDO_FATURAMENTO">Aguardando Faturamento (IDS)</option>
-              <option value="IDS_AGUARDANDO_RETORNO">IDS Aguardando Retorno</option>
-              <option value="IDS_COM_PREVISAO">IDS c/ Previsão Informada</option>
-              <option value="AGUARDANDO_FATURAMENTO_BRASIL">Aguardando Faturamento (Brasil)</option>
-              <option value="FATURAMENTO_PARCIAL">Faturamento Parcial</option>
-              <option value="FATURAMENTO_COMPLETO">Faturado — Aguardando Chegada</option>
-              <option value="CHEGADA_PARCIAL">Chegada Parcial</option>
-            </select>
-            <select id="sort-mode" onchange="renderPriorityTable()" class="text-xs border border-slate-300 rounded px-2.5 py-1.5 bg-slate-50 font-medium text-slate-700 focus:outline-none focus:border-[#1C69D4]">
-              <option value="arrival_asc">Chegada mais próxima</option>
-              <option value="arrival_desc">Chegada mais distante</option>
-              <option value="ov_asc">Nº OV (crescente)</option>
-              <option value="customer_asc">Cliente (A–Z)</option>
-            </select>
-            <button onclick="clearDashFilters()" id="btn-clear-filters" class="hidden text-xs text-slate-600 hover:text-slate-900 border border-slate-300 px-2.5 py-1.5 rounded bg-slate-50 cursor-pointer">
-              Limpar
+            <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded cursor-pointer select-none">
+              <input type="checkbox" id="rep-hide-done" checked onchange="renderReport()" class="accent-[#1C69D4]" />
+              Ocultar finalizados
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportReportPng()" class="bg-[#1C69D4] hover:bg-[#1553AA] text-white text-xs font-semibold px-3.5 py-2 rounded flex items-center gap-1.5 cursor-pointer transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Baixar PNG
+            </button>
+            <button onclick="window.print()" class="bg-[#0D1117] hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded flex items-center gap-1.5 cursor-pointer transition">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Imprimir / PDF
             </button>
           </div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <th class="py-3 px-4">OV</th>
-                <th class="py-3 px-4">Cliente</th>
-                <th class="py-3 px-4">Veículo / Chassi</th>
-                <th class="py-3 px-4">Consultor</th>
-                <th class="py-3 px-4">IDS / 11º Dia</th>
-                <th class="py-3 px-4">Previsão</th>
-                <th class="py-3 px-4">Situação</th>
-              </tr>
-            </thead>
-            <tbody id="priority-tbody" class="divide-y divide-slate-200/70 text-[13px]"></tbody>
-          </table>
-        </div>
-        <div id="dash-footer" class="px-5 py-2.5 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between"></div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 2: FINALIZADOS ==================== -->
-    <section id="tab-completed" class="hidden space-y-4">
-      <div class="bg-white rounded-md border border-slate-200 shadow-xs overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
-          <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-[15px] font-bold text-slate-900 mr-2">Pedidos Finalizados</h2>
-            <button onclick="setCompletedStage('ALL')" id="stage-btn-ALL" class="stage-btn text-xs font-semibold px-3 py-1.5 rounded border bg-[#0D1117] text-white border-[#0D1117] cursor-pointer">
-              Todos (<span id="count-comp-all">0</span>)
-            </button>
-            <button onclick="setCompletedStage('NO_ESTOQUE')" id="stage-btn-NO_ESTOQUE" class="stage-btn text-xs font-semibold px-3 py-1.5 rounded border bg-white text-slate-700 border-slate-300 hover:bg-slate-50 cursor-pointer">
-              No Estoque / Aguardando Oficina (<span id="count-comp-estoque">0</span>)
-            </button>
-            <button onclick="setCompletedStage('APLICADO_NO_CARRO')" id="stage-btn-APLICADO_NO_CARRO" class="stage-btn text-xs font-semibold px-3 py-1.5 rounded border bg-white text-slate-700 border-slate-300 hover:bg-slate-50 cursor-pointer">
-              Aplicado no Carro / Entregue (<span id="count-comp-aplicado">0</span>)
-            </button>
+        <div id="report-card" class="bg-white rounded-md border border-slate-300 shadow-xs p-5 inline-block min-w-full">
+          <div class="bg-[#0D1117] text-white px-4 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 shrink-0">
+              <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+                <circle cx="32" cy="32" r="30" fill="#0D1117" stroke="#FFFFFF" stroke-width="2.5"/>
+                <circle cx="32" cy="32" r="20" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+                <path d="M32 12 A20 20 0 0 0 12 32 H32 V12 Z" fill="#1C69D4"/>
+                <path d="M32 52 A20 20 0 0 0 52 32 H32 V52 Z" fill="#1C69D4"/>
+                <circle cx="32" cy="32" r="20" stroke="#0D1117" stroke-width="1.5"/>
+                <line x1="32" y1="12" x2="32" y2="52" stroke="#0D1117" stroke-width="1.5"/>
+                <line x1="12" y1="32" x2="52" y2="32" stroke="#0D1117" stroke-width="1.5"/>
+              </svg>
+              <div class="text-sm font-bold tracking-wide whitespace-nowrap">ACOMPANHAMENTO DE PEÇAS PEDIDOS SAGA BMW</div>
+            </div>
+            <div id="report-export-stamp" class="text-[11px] font-mono text-slate-300 text-right whitespace-nowrap shrink-0">
+              Baixado em 22/12/2026 às 20:47:00
+            </div>
           </div>
-
-          <div class="relative">
-            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
-            <input type="text" id="comp-search" oninput="renderCompletedTable()" placeholder="Buscar OV, cliente, chassi..." class="pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded bg-white focus:outline-none focus:border-[#1C69D4] w-52" />
+          <div class="bmw-accent-bar"></div>
+          <div>
+            <table class="w-full text-xs border-collapse border border-slate-300">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 text-[11px] uppercase tracking-wider">
+                  <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">OV</th>
+                  <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">Data</th>
+                  <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">Chassi</th>
+                  <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">Veículo</th>
+                  <th class="border border-slate-300 py-2.5 px-2.5 text-left font-semibold whitespace-nowrap">Cliente</th>
+                  <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">Previsão</th>
+                  <th class="border border-slate-300 py-2.5 px-2.5 text-left font-semibold whitespace-nowrap">Observação</th>
+                  <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">Consultor</th>
+                </tr>
+              </thead>
+              <tbody id="report-tbody"></tbody>
+            </table>
           </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                <th class="py-3 px-4">OV</th>
-                <th class="py-3 px-4">Cliente</th>
-                <th class="py-3 px-4">Veículo / Chassi</th>
-                <th class="py-3 px-4">Consultor</th>
-                <th class="py-3 px-4">Chegada</th>
-                <th class="py-3 px-4">Etapa Pós-Chegada</th>
-                <th class="py-3 px-4 text-right">Ação</th>
-              </tr>
-            </thead>
-            <tbody id="completed-tbody" class="divide-y divide-slate-100 text-[13px]"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ==================== TAB 3: RELATÓRIO PÓS-VENDAS ==================== -->
-    <section id="tab-reports" class="hidden space-y-4">
-      <div class="bg-white rounded-md border border-slate-200 shadow-xs px-5 py-3.5 no-print flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3 text-xs">
-          <select id="rep-consultor" onchange="renderReport()" class="border border-slate-300 rounded px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#1C69D4]">
-            <option value="">Todos os Consultores</option>
-          </select>
-          <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded cursor-pointer select-none">
-            <input type="checkbox" id="rep-hide-done" checked onchange="renderReport()" class="accent-[#1C69D4]" />
-            Ocultar finalizados
-          </label>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="exportReportPng()" class="bg-[#1C69D4] hover:bg-[#1553AA] text-white text-xs font-semibold px-3.5 py-2 rounded flex items-center gap-1.5 cursor-pointer transition">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i> Baixar PNG
-          </button>
-          <button onclick="window.print()" class="bg-[#0D1117] hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded flex items-center gap-1.5 cursor-pointer transition">
-            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Imprimir / PDF
-          </button>
-        </div>
-      </div>
-
-      <div id="report-card" class="bg-white rounded-md border border-slate-300 shadow-xs p-5 inline-block min-w-full">
-        <div class="bg-[#0D1117] text-white px-4 py-3 flex items-center justify-between gap-4">
-          <div class="flex items-center gap-3 shrink-0">
-            <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
-              <circle cx="32" cy="32" r="30" fill="#0D1117" stroke="#FFFFFF" stroke-width="2.5"/>
-              <circle cx="32" cy="32" r="20" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
-              <path d="M32 12 A20 20 0 0 0 12 32 H32 V12 Z" fill="#1C69D4"/>
-              <path d="M32 52 A20 20 0 0 0 52 32 H32 V52 Z" fill="#1C69D4"/>
-              <circle cx="32" cy="32" r="20" stroke="#0D1117" stroke-width="1.5"/>
-              <line x1="32" y1="12" x2="32" y2="52" stroke="#0D1117" stroke-width="1.5"/>
-              <line x1="12" y1="32" x2="52" y2="32" stroke="#0D1117" stroke-width="1.5"/>
-            </svg>
-            <div class="text-sm font-bold tracking-wide whitespace-nowrap">ACOMPANHAMENTO DE PEÇAS PEDIDOS SAGA BMW</div>
-          </div>
-          <div id="report-export-stamp" class="text-[11px] font-mono text-slate-300 text-right whitespace-nowrap shrink-0">
-            Baixado em 21/12/2026 às 22:19:00
-          </div>
-        </div>
-        <div class="bmw-accent-bar"></div>
-        <div>
-          <table class="w-full text-xs border-collapse border border-slate-300">
-            <thead>
-              <tr class="bg-slate-100 text-slate-700 text-[11px] uppercase tracking-wider">
-                <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">OV</th>
-                <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">Data</th>
-                <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">Chassi</th>
-                <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">Veículo</th>
-                <th class="border border-slate-300 py-2.5 px-2.5 text-left font-semibold whitespace-nowrap">Cliente</th>
-                <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">Previsão</th>
-                <th class="border border-slate-300 py-2.5 px-2.5 text-left font-semibold whitespace-nowrap">Observação</th>
-                <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">Consultor</th>
-              </tr>
-            </thead>
-            <tbody id="report-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-  </main>
+    </main>
+  </div>
 
   <!-- MODAL: DETALHES DO PEDIDO -->
   <div id="modal-order-detail" class="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] hidden items-center justify-center z-50 p-4">
@@ -268,7 +452,7 @@
           <h3 id="modal-order-title" class="font-semibold text-sm font-mono">Detalhes do Pedido</h3>
         </div>
         <div class="flex items-center gap-3">
-          <button type="button" id="modal-delete-btn" onclick="deleteCurrentOrder()" title="Excluir pedido" class="text-slate-600 hover:text-rose-400 transition cursor-pointer p-1 rounded">
+          <button type="button" id="modal-delete-btn" onclick="deleteCurrentOrder()" title="Excluir pedido" class="text-slate-400 hover:text-rose-400 transition cursor-pointer p-1 rounded">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
           </button>
           <button onclick="closeOrderModal()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -276,6 +460,24 @@
       </div>
       <div class="bmw-accent-bar shrink-0"></div>
       <div id="modal-order-body" class="p-5 sm:p-6 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO DE EXCLUSÃO -->
+  <div id="modal-confirm-delete" class="fixed inset-0 bg-slate-950/70 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-md max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#0D1117] text-white px-4 py-3 flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider">Confirmar Exclusão</span>
+        <button onclick="closeDeleteConfirmModal()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="bmw-accent-bar"></div>
+      <div class="p-5 space-y-4 text-xs">
+        <p id="confirm-delete-message" class="text-slate-700 leading-relaxed"></p>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeDeleteConfirmModal()" class="px-3.5 py-2 rounded border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 cursor-pointer">Cancelar</button>
+          <button type="button" id="confirm-delete-accept-btn" class="px-3.5 py-2 rounded bg-rose-700 hover:bg-rose-800 text-white font-semibold cursor-pointer">Excluir Pedido</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -301,7 +503,7 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Data do Pedido *</label>
-            <input type="date" id="new-date" required value="2026-12-21" class="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:border-[#1C69D4]" />
+            <input type="date" id="new-date" required class="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:border-[#1C69D4]" />
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Consultor *</label>
@@ -355,13 +557,13 @@
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">Data de abertura do IDS</label>
-              <input type="date" id="new-ids-date" value="2026-12-21" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-[#1C69D4]" />
+              <input type="date" id="new-ids-date" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-[#1C69D4]" />
             </div>
           </div>
 
           <div id="new-mode-fat" class="hidden pt-1">
             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Data do Faturamento (previsão automática +7 dias)</label>
-            <input type="date" id="new-fat-date" value="2026-12-21" class="w-full sm:w-1/2 bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-[#1C69D4]" />
+            <input type="date" id="new-fat-date" class="w-full sm:w-1/2 bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-[#1C69D4]" />
           </div>
         </div>
 
@@ -378,9 +580,284 @@
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = "bmw_parts_control_v5";
-    const TODAY_ISO = "2026-12-21";
+  <!-- Firebase SDK (Modular ESM v11.6.1) + Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendPasswordResetEmail,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyCbhCcn97rm_yYS0f0XqbEr-MB9LBivIvU",
+      authDomain: "pedidosbmw-7fb4b.firebaseapp.com",
+      projectId: "pedidosbmw-7fb4b",
+      storageBucket: "pedidosbmw-7fb4b.firebasestorage.app",
+      messagingSenderId: "66942960722",
+      appId: "1:66942960722:web:d56bb36c3ea73fe96ecb8b"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    function getLocalTodayIso() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    const TODAY_ISO = getLocalTodayIso();
+
+    // Initialize date displays and date inputs to today
+    const [y0, m0, d0] = TODAY_ISO.split("-");
+    const todayBr = `${d0}/${m0}/${y0}`;
+    document.getElementById("header-date-label").textContent = todayBr;
+    document.getElementById("new-date").value = TODAY_ISO;
+    document.getElementById("new-ids-date").value = TODAY_ISO;
+    document.getElementById("new-fat-date").value = TODAY_ISO;
+
+    let authMode = "login";
+    let currentUser = null;
+    let unsubscribeOrders = null;
+
+    let state = {
+      orders: [],
+      modalOv: null,
+      activeTab: "dashboard",
+      completedStage: "ALL"
+    };
+
+    // Intentionally returns empty array so no pre-established orders appear on login
+    function getSeedOrders() {
+      return [];
+    }
+
+    function getUserOrdersCollection(uid) {
+      return collection(db, "artifacts", firebaseConfig.projectId, "users", uid, "orders");
+    }
+
+    function getUserOrderDoc(uid, ov) {
+      return doc(db, "artifacts", firebaseConfig.projectId, "users", uid, "orders", String(ov));
+    }
+
+    async function persistOrder(order) {
+      if (!currentUser) return;
+      try {
+        await setDoc(getUserOrderDoc(currentUser.uid, order.ov), order);
+      } catch (err) {
+        console.error("Erro ao salvar pedido:", err);
+        showToast("Erro ao salvar pedido no servidor.", "error");
+      }
+    }
+
+    async function removeOrderRemote(ov) {
+      if (!currentUser) return;
+      try {
+        await deleteDoc(getUserOrderDoc(currentUser.uid, ov));
+      } catch (err) {
+        console.error("Erro ao excluir pedido:", err);
+        showToast("Erro ao excluir pedido no servidor.", "error");
+      }
+    }
+
+    function setAuthError(msg) {
+      const box = document.getElementById("auth-error-box");
+      const txt = document.getElementById("auth-error-text");
+      if (!msg) {
+        box.classList.add("hidden");
+        txt.textContent = "";
+        return;
+      }
+      txt.textContent = msg;
+      box.classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      setAuthError("");
+      const isLogin = mode === "login";
+
+      document.getElementById("tab-auth-login").className = isLogin
+        ? "px-3 py-1 rounded font-semibold bg-[#1C69D4] text-white cursor-pointer transition"
+        : "px-3 py-1 rounded font-medium text-slate-300 hover:text-white cursor-pointer transition";
+      document.getElementById("tab-auth-register").className = !isLogin
+        ? "px-3 py-1 rounded font-semibold bg-[#1C69D4] text-white cursor-pointer transition"
+        : "px-3 py-1 rounded font-medium text-slate-300 hover:text-white cursor-pointer transition";
+
+      document.getElementById("auth-mode-title").textContent = isLogin ? "Entrar na Conta" : "Criar Nova Conta";
+      document.getElementById("auth-mode-subtitle").textContent = isLogin
+        ? "Acesse seus pedidos e relatórios de pós-vendas com seu e-mail."
+        : "Cadastre seu e-mail e senha para começar com sua base vazia.";
+      document.getElementById("auth-submit-label").textContent = isLogin ? "Acessar Sistema" : "Cadastrar Conta";
+      document.getElementById("auth-password").setAttribute("autocomplete", isLogin ? "current-password" : "new-password");
+
+      const confirmWrap = document.getElementById("auth-confirm-wrap");
+      const confirmInput = document.getElementById("auth-password-confirm");
+      confirmWrap.classList.toggle("hidden", isLogin);
+      confirmInput.required = !isLogin;
+      if (isLogin) confirmInput.value = "";
+
+      document.getElementById("auth-reset-btn").classList.toggle("hidden", !isLogin);
+      lucide.createIcons();
+    }
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById("auth-password");
+      const icon = document.getElementById("eye-icon");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      icon.setAttribute("data-lucide", show ? "eye-off" : "eye");
+      lucide.createIcons();
+    }
+
+    function formatFirebaseAuthError(code) {
+      switch (code) {
+        case "auth/invalid-email":
+          return "Endereço de e-mail inválido.";
+        case "auth/user-not-found":
+        case "auth/wrong-password":
+        case "auth/invalid-credential":
+          return "E-mail ou senha incorretos.";
+        case "auth/email-already-in-use":
+          return "Este e-mail já possui conta cadastrada. Use a aba Entrar.";
+        case "auth/weak-password":
+          return "A senha deve ter pelo menos 6 caracteres.";
+        case "auth/too-many-requests":
+          return "Muitas tentativas. Aguarde alguns instantes e tente novamente.";
+        case "auth/network-request-failed":
+          return "Falha de conexão com a internet.";
+        default:
+          return "Não foi possível concluir a autenticação. Verifique seus dados.";
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      setAuthError("");
+
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const confirmPassword = document.getElementById("auth-password-confirm").value;
+      const btn = document.getElementById("auth-submit-btn");
+
+      if (authMode === "register" && password !== confirmPassword) {
+        setAuthError("As senhas digitadas não coincidem.");
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        if (authMode === "login") {
+          await signInWithEmailAndPassword(auth, email, password);
+        } else {
+          await createUserWithEmailAndPassword(auth, email, password);
+          showToast("Conta criada com sucesso.", "success");
+        }
+      } catch (err) {
+        setAuthError(formatFirebaseAuthError(err.code));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handlePasswordReset() {
+      setAuthError("");
+      const email = document.getElementById("auth-email").value.trim();
+      if (!email) {
+        setAuthError("Digite seu e-mail no campo acima para enviar o link de recuperação.");
+        document.getElementById("auth-email").focus();
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showToast(`E-mail de redefinição enviado para ${email}.`, "success");
+      } catch (err) {
+        setAuthError(formatFirebaseAuthError(err.code));
+      }
+    }
+
+    async function handleSignOut() {
+      try {
+        if (unsubscribeOrders) {
+          unsubscribeOrders();
+          unsubscribeOrders = null;
+        }
+        state.orders = [];
+        state.modalOv = null;
+        closeOrderModal();
+        closeNewOrderModal();
+        await signOut(auth);
+        showToast("Sessão encerrada.", "info");
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao sair da conta.", "error");
+      }
+    }
+
+    function attachOrdersListener(uid) {
+      if (unsubscribeOrders) {
+        unsubscribeOrders();
+        unsubscribeOrders = null;
+      }
+      const colRef = getUserOrdersCollection(uid);
+      unsubscribeOrders = onSnapshot(
+        colRef,
+        (snapshot) => {
+          const loaded = [];
+          snapshot.forEach((docSnap) => {
+            loaded.push(docSnap.data());
+          });
+          state.orders = loaded;
+          renderAll();
+        },
+        (err) => {
+          console.error("Erro ao ouvir pedidos:", err);
+          showToast("Erro de permissão ou conexão ao carregar pedidos.", "error");
+        }
+      );
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user || null;
+      const gate = document.getElementById("auth-gate");
+      const shell = document.getElementById("app-shell");
+
+      if (currentUser) {
+        gate.classList.add("hidden");
+        shell.classList.remove("hidden");
+        shell.classList.add("flex");
+        document.getElementById("user-email-badge").textContent = currentUser.email || currentUser.uid;
+        attachOrdersListener(currentUser.uid);
+        renderAll();
+      } else {
+        if (unsubscribeOrders) {
+          unsubscribeOrders();
+          unsubscribeOrders = null;
+        }
+        state.orders = [];
+        shell.classList.add("hidden");
+        shell.classList.remove("flex");
+        gate.classList.remove("hidden");
+        renderAll();
+      }
+      lucide.createIcons();
+    });
+
+    // ==================== DOMAIN & UI FUNCTIONS ====================
 
     function getCurrentTimestampLabel() {
       const now = new Date();
@@ -431,74 +908,8 @@
       return Math.round((parseIsoDate(toIso) - parseIsoDate(fromIso)) / 86400000);
     }
 
-    function getSeedOrders() {
-      const raw = [
-        ["803311086","2026-12-17","FT80865","I4","FRANCISCO","2026-12-24","FAT 17/12/2026","LEANDRO",null,null,"2026-12-17",true],
-        ["803310934","2026-12-16","4020245","320","CARLOS HENRIQUE","2026-12-25","FAT 18/12/2026","ALESSANDRA",null,null,"2026-12-18",true],
-        ["803311222","2026-12-18","WC61132","530i","WALTER MARQUES","2026-12-26","FAT 19/12/2026","ALESSANDRA",null,null,"2026-12-19",true],
-        ["803308352","2026-11-25","9L48746","X6","LIVIA FREITAS","2026-12-30","IDS000008897297 (10/12/2026)","SERGIO","IDS000008897297","2026-12-10",null,false],
-        ["800695987","2026-10-29","2R50240","MINI","LEONARDO TOLEDO","2027-01-05","IDS000008931889 (17/12/2026)","SERGIO","IDS000008931889","2026-12-17",null,false],
-        ["803310116","2026-12-09","9396415","X3","AMORIX ALIMENTOS","2027-01-11","FAT 17/12/2026","ALESSANDRA",null,null,"2026-12-17",true],
-        ["803310111","2026-12-09","CK69068","IX","MURILO DA SILVA","2027-01-11","IDS000008904925 (12/12/26) - Aguardando faturamento (IDS)","ALESSANDRA","IDS000008904925","2026-12-12",null,false],
-        ["803310460","2026-12-11","4029329","X1","SANDRA MARA CUNHA","2027-01-15","IDS000008904910 (12/12/26) - Aguardando faturamento (IDS)","SERGIO","IDS000008904910","2026-12-12",null,false],
-        ["803310442","2026-12-11","8G19525","BMW 330e","PEDRO HENRIQUE","2027-01-18","IDS000008934236 (17/12/26) - Aguardando faturamento (IDS)","ALESSANDRA","IDS000008934236","2026-12-17",null,false],
-        ["803311117","2026-12-17","9F77962","X7","MARCELO CRUVINEL",null,"IDS000008934212 (17/12/2026)","SERGIO","IDS000008934212","2026-12-17",null,false],
-        ["803311141","2026-12-17","4041661","X5","BRUNO DE CASTRO",null,"IDS000008934202 (17/12/2026)","SERGIO","IDS000008934202","2026-12-17",null,false],
-        ["803308674","2026-11-26","4023750","X1","ISAAC DE OLIVEIRA",null,"IDS000008897289 (10/12/2026) - Backorder (BO) 5376403 — BMW Alemanha / T-SARA","LEANDRO","IDS000008897289","2026-12-10",null,false],
-        ["803311342","2026-12-21","9076148","X3","LEMOS CONFECCOES",null,"IDS000008947542 (21/12/2026)","TAYNARA","IDS000008947542","2026-12-21",null,false],
-        ["803309837","2026-12-18","4036238","X1","J & J REVENDA AUTOMOTIVA",null,"Aguardando retorno T-sara (Peça veio errada)","ALESSANDRA",null,null,null,false],
-        ["803311336","2026-12-21","4008267","X1","JANDIRA CAMPOS",null,"Aguardando faturamento","TAYNARA",null,null,null,false]
-      ];
-      return raw.map(([ov, orderDate, chassis, vehicle, customer, manualForecast, obs, consultant, idsNum, idsOpened, fatDate, isBilled]) => {
-        const partForecast = fatDate ? addDaysIso(fatDate, 7) : manualForecast;
-        const isImport = Boolean(idsNum);
-        return {
-          ov, orderDate, chassis, vehicle, customer, consultant,
-          observation: obs,
-          manualForecast: manualForecast || "",
-          idsOpenedAt: idsOpened || null,
-          idsDeadlineAt: idsOpened ? addDaysIso(idsOpened, 10) : null,
-          idsAlertAt: idsOpened ? addDaysIso(idsOpened, 11) : null,
-          currentIdsNumber: idsNum || null,
-          postArrivalStage: "NO_ESTOQUE",
-          parts: [{
-            id: "P1", partNumber: "PEDIDO", description: obs || "Peça do pedido",
-            quantity: 1, origin: isImport ? "IMPORTACAO" : "BRASIL", unrestrictedStock: isImport ? 0 : 1,
-            fatDate: fatDate || null, estimatedArrivalDate: partForecast || null,
-            receivedAt: null, receivedQuantity: 0, billed: Boolean(isBilled)
-          }],
-          idsHistory: idsNum ? [{
-            ticketNumber: idsNum, openedAt: idsOpened,
-            deadlineAt: addDaysIso(idsOpened, 10), alertAt: addDaysIso(idsOpened, 11),
-            forecastDate: manualForecast || null, notes: obs
-          }] : []
-        };
-      });
-    }
-
-    let state = {
-      orders: loadOrders(),
-      modalOv: null,
-      activeTab: "dashboard",
-      completedStage: "ALL"
-    };
-
-    function loadOrders() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
-      } catch (e) {}
-      const seed = getSeedOrders();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-      return seed;
-    }
-
-    function saveOrders() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.orders));
-    }
-
     function hasImportOrIdsParts(order) {
-      return Boolean(order.currentIdsNumber) || order.parts.some(p => p.origin !== "BRASIL" || p.unrestrictedStock === 0);
+      return Boolean(order.currentIdsNumber) || (order.parts || []).some(p => p.origin !== "BRASIL" || p.unrestrictedStock === 0);
     }
 
     function getIdsGoianiaForecast(isoDate) {
@@ -507,11 +918,12 @@
     }
 
     function evaluateOrder(order) {
-      const totalParts = order.parts.reduce((s, p) => s + Number(p.quantity || 1), 0);
-      const billedQty = order.parts.filter(p => p.billed || p.fatDate).reduce((s, p) => s + Number(p.quantity || 1), 0);
-      const receivedQty = order.parts.reduce((s, p) => s + Number(p.receivedQuantity || (p.receivedAt ? p.quantity : 0)), 0);
-      const pendingParts = order.parts.filter(p => (p.receivedQuantity || (p.receivedAt ? p.quantity : 0)) < p.quantity);
-      const unbilledParts = order.parts.filter(p => !(p.billed || p.fatDate));
+      const parts = order.parts || [];
+      const totalParts = parts.reduce((s, p) => s + Number(p.quantity || 1), 0);
+      const billedQty = parts.filter(p => p.billed || p.fatDate).reduce((s, p) => s + Number(p.quantity || 1), 0);
+      const receivedQty = parts.reduce((s, p) => s + Number(p.receivedQuantity || (p.receivedAt ? p.quantity : 0)), 0);
+      const pendingParts = parts.filter(p => (p.receivedQuantity || (p.receivedAt ? p.quantity : 0)) < p.quantity);
+      const unbilledParts = parts.filter(p => !(p.billed || p.fatDate));
       const hasUnbilledIdsEligible = unbilledParts.some(p => p.origin !== "BRASIL" || p.unrestrictedStock === 0 || Boolean(order.currentIdsNumber));
       const showIdsSection = hasImportOrIdsParts(order);
       const isCompleted = totalParts > 0 && receivedQty >= totalParts;
@@ -564,7 +976,7 @@
       } else if (order.currentIdsNumber) {
         const obsLower = (order.observation || "").toLowerCase();
         const isWaitingIdsBilling = obsLower.includes("aguardando faturamento");
-        const hasForecast = order.parts.some(p => p.estimatedArrivalDate) || Boolean(order.manualForecast);
+        const hasForecast = parts.some(p => p.estimatedArrivalDate) || Boolean(order.manualForecast);
         if (isWaitingIdsBilling) {
           code = "IDS_AGUARDANDO_FATURAMENTO";
           actionLabel = "Aguardando faturamento (IDS)";
@@ -609,7 +1021,7 @@
       else if (daysUntilArrival !== null) arrivalSortKey = daysUntilArrival;
       else arrivalSortKey = 900000;
 
-      const lastReceivedDate = order.parts.map(p => p.receivedAt).filter(Boolean).sort().pop() || TODAY_ISO;
+      const lastReceivedDate = parts.map(p => p.receivedAt).filter(Boolean).sort().pop() || TODAY_ISO;
       const postArrivalStage = order.postArrivalStage || "NO_ESTOQUE";
 
       return {
@@ -721,13 +1133,13 @@
           if (fCons && order.consultant !== fCons) return false;
           if (fVeh && order.vehicle !== fVeh) return false;
           if (fStat && ev.code !== fStat) return false;
-          if (q && !(order.ov.toLowerCase().includes(q) || order.customer.toLowerCase().includes(q) || order.chassis.toLowerCase().includes(q) || order.vehicle.toLowerCase().includes(q))) return false;
+          if (q && !((order.ov || "").toLowerCase().includes(q) || (order.customer || "").toLowerCase().includes(q) || (order.chassis || "").toLowerCase().includes(q) || (order.vehicle || "").toLowerCase().includes(q))) return false;
           return true;
         })
         .sort((a, b) => {
           if (sortMode === "arrival_desc") return b.ev.arrivalSortKey - a.ev.arrivalSortKey;
-          if (sortMode === "ov_asc") return a.order.ov.localeCompare(b.order.ov);
-          if (sortMode === "customer_asc") return a.order.customer.localeCompare(b.order.customer);
+          if (sortMode === "ov_asc") return (a.order.ov || "").localeCompare(b.order.ov || "");
+          if (sortMode === "customer_asc") return (a.order.customer || "").localeCompare(b.order.customer || "");
           return a.ev.arrivalSortKey - b.ev.arrivalSortKey;
         });
 
@@ -735,7 +1147,7 @@
       const tbody = document.getElementById("priority-tbody");
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">Nenhum pedido encontrado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400 text-sm">${activeTotal === 0 ? "Nenhum pedido cadastrado ainda. Clique em + Novo Pedido para criar o primeiro." : "Nenhum pedido encontrado com os filtros atuais."}</td></tr>`;
       } else {
         tbody.innerHTML = list.map(({ order, ev }) => {
           const forecastText = ev.overallForecast
@@ -768,12 +1180,12 @@
       document.getElementById("dash-footer").innerHTML = `<span>Exibindo <strong>${list.length}</strong> de <strong>${activeTotal}</strong> pedidos</span><span>Clique para abrir</span>`;
     }
 
-    function togglePostArrivalStage(e, ov) {
+    async function togglePostArrivalStage(e, ov) {
       e.stopPropagation();
       const order = state.orders.find(o => o.ov === ov);
       if (!order) return;
       order.postArrivalStage = order.postArrivalStage === "APLICADO_NO_CARRO" ? "NO_ESTOQUE" : "APLICADO_NO_CARRO";
-      saveOrders();
+      await persistOrder(order);
       renderAll();
       showToast(
         order.postArrivalStage === "APLICADO_NO_CARRO"
@@ -790,7 +1202,7 @@
         .filter(({ order, ev }) => {
           if (!ev.isCompleted) return false;
           if (state.completedStage !== "ALL" && ev.postArrivalStage !== state.completedStage) return false;
-          if (q && !(order.ov.toLowerCase().includes(q) || order.customer.toLowerCase().includes(q) || order.chassis.toLowerCase().includes(q) || order.vehicle.toLowerCase().includes(q))) return false;
+          if (q && !((order.ov || "").toLowerCase().includes(q) || (order.customer || "").toLowerCase().includes(q) || (order.chassis || "").toLowerCase().includes(q) || (order.vehicle || "").toLowerCase().includes(q))) return false;
           return true;
         });
 
@@ -835,17 +1247,35 @@
       lucide.createIcons();
     }
 
+    function closeDeleteConfirmModal() {
+      const m = document.getElementById("modal-confirm-delete");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
     function deleteCurrentOrder() {
       const ov = state.modalOv;
       if (!ov) return;
       const order = state.orders.find(o => o.ov === ov);
       if (!order) return;
-      if (!confirm(`Excluir o pedido OV ${ov} (${order.customer})?`)) return;
-      state.orders = state.orders.filter(o => o.ov !== ov);
-      saveOrders();
-      closeOrderModal();
-      renderAll();
-      showToast(`Pedido OV ${ov} excluído.`, "info");
+
+      document.getElementById("confirm-delete-message").textContent =
+        `Deseja realmente excluir o pedido OV ${order.ov} (${order.customer})? Esta ação removerá o registro permanentemente.`;
+
+      const acceptBtn = document.getElementById("confirm-delete-accept-btn");
+      acceptBtn.onclick = async () => {
+        closeDeleteConfirmModal();
+        state.orders = state.orders.filter(o => o.ov !== ov);
+        await removeOrderRemote(ov);
+        closeOrderModal();
+        renderAll();
+        showToast(`Pedido OV ${ov} excluído.`, "info");
+      };
+
+      const m = document.getElementById("modal-confirm-delete");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      lucide.createIcons();
     }
 
     function closeOrderModal() {
@@ -913,7 +1343,7 @@
       document.getElementById("modal-order-body").innerHTML = `
         <div class="space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-            <div class="text-xs text-slate-600 space-y-1.5">
+            <div class="text-xs text-slate-600 space-y-1.5 flex-1 min-w-[240px]">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] border ${ev.badgeClass}">
                   <span class="w-1.5 h-1.5 rounded-full ${ev.dotClass}"></span>${ev.actionLabel}
@@ -949,7 +1379,7 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                  ${order.parts.map(p => {
+                  ${(order.parts || []).map(p => {
                     const est = p.fatDate ? addDaysIso(p.fatDate, 7) : p.estimatedArrivalDate;
                     const done = Boolean(p.receivedAt) || (p.receivedQuantity || 0) >= p.quantity;
                     return `
@@ -982,51 +1412,56 @@
       `;
     }
 
-    function setOrderPostArrivalStage(ov, stage) {
+    async function setOrderPostArrivalStage(ov, stage) {
       const order = state.orders.find(o => o.ov === ov);
       if (!order) return;
       order.postArrivalStage = stage;
-      saveOrders();
+      await persistOrder(order);
       renderAll();
       showToast(stage === "APLICADO_NO_CARRO" ? "Marcado como Aplicado no Carro / Entregue." : "Marcado como No Estoque / Aguardando Oficina.", "success");
     }
 
-    function saveOrderObservation(ov) {
+    async function saveOrderObservation(ov) {
       const order = state.orders.find(o => o.ov === ov);
+      if (!order) return;
       const val = document.getElementById("order-obs-input").value.trim();
       order.observation = val;
-      if (order.parts.length > 0 && val) {
+      if (order.parts && order.parts.length > 0 && val) {
         order.parts[0].description = val;
       }
-      saveOrders();
+      await persistOrder(order);
       renderAll();
       showToast("Observação salva.", "success");
     }
 
-    function handleAddNote(e, ov) {
+    async function handleAddNote(e, ov) {
       e.preventDefault();
       const order = state.orders.find(o => o.ov === ov);
+      if (!order) return;
       const txt = document.getElementById("note-desc").value.trim();
       if (!txt) return;
       order.observation = order.observation ? `${order.observation} • ${txt}` : txt;
-      if (order.parts.length > 0) {
+      if (order.parts && order.parts.length > 0) {
         order.parts[0].description = order.observation;
       }
-      saveOrders();
+      await persistOrder(order);
       renderAll();
       showToast("Observação adicionada.", "success");
     }
 
-    function enableIdsForOrder(ov) {
+    async function enableIdsForOrder(ov) {
       const order = state.orders.find(o => o.ov === ov);
-      order.parts.forEach(p => { p.origin = "IMPORTACAO"; p.unrestrictedStock = 0; });
-      saveOrders(); renderAll();
+      if (!order) return;
+      (order.parts || []).forEach(p => { p.origin = "IMPORTACAO"; p.unrestrictedStock = 0; });
+      await persistOrder(order);
+      renderAll();
       setTimeout(() => { const el = document.getElementById("ids-ticket"); if (el) el.focus(); }, 50);
     }
 
-    function handleIdsUpdate(e, ov) {
+    async function handleIdsUpdate(e, ov) {
       e.preventDefault();
       const order = state.orders.find(o => o.ov === ov);
+      if (!order) return;
       const ticket = document.getElementById("ids-ticket").value.trim().toUpperCase();
       const openedAt = document.getElementById("ids-opened").value;
       const cajamarForecast = document.getElementById("ids-forecast").value || null;
@@ -1037,11 +1472,12 @@
       order.idsDeadlineAt = addDaysIso(openedAt, 10);
       order.idsAlertAt = addDaysIso(openedAt, 11);
       order.manualForecast = cajamarForecast || "";
-      order.parts.forEach(p => {
+      (order.parts || []).forEach(p => {
         if (!p.fatDate && !p.billed) {
           p.estimatedArrivalDate = goianiaForecast;
         }
       });
+      order.idsHistory = order.idsHistory || [];
       order.idsHistory.push({
         ticketNumber: ticket,
         openedAt,
@@ -1050,7 +1486,8 @@
         cajamarForecast,
         goianiaForecast
       });
-      saveOrders(); renderAll();
+      await persistOrder(order);
+      renderAll();
       showToast(
         goianiaForecast
           ? `IDS ${ticket} salvo • Prev. Goiânia: ${formatBrDate(goianiaForecast)} (+7d).`
@@ -1059,22 +1496,30 @@
       );
     }
 
-    function markPartBilled(ov, partId) {
+    async function markPartBilled(ov, partId) {
       const order = state.orders.find(o => o.ov === ov);
-      const part = order.parts.find(p => p.id === partId);
-      part.billed = true; part.fatDate = TODAY_ISO; part.estimatedArrivalDate = addDaysIso(TODAY_ISO, 7);
-      saveOrders(); renderAll();
+      if (!order) return;
+      const part = (order.parts || []).find(p => p.id === partId);
+      if (!part) return;
+      part.billed = true;
+      part.fatDate = TODAY_ISO;
+      part.estimatedArrivalDate = addDaysIso(TODAY_ISO, 7);
+      await persistOrder(order);
+      renderAll();
       showToast(`Marcado como faturado (${formatBrDate(part.estimatedArrivalDate)}).`, "success");
     }
 
-    function markPartReceived(ov, partId) {
+    async function markPartReceived(ov, partId) {
       const order = state.orders.find(o => o.ov === ov);
-      const part = order.parts.find(p => p.id === partId);
+      if (!order) return;
+      const part = (order.parts || []).find(p => p.id === partId);
+      if (!part) return;
       part.billed = true;
       part.receivedAt = TODAY_ISO;
       part.receivedQuantity = part.quantity;
       order.postArrivalStage = order.postArrivalStage || "NO_ESTOQUE";
-      saveOrders(); renderAll();
+      await persistOrder(order);
+      renderAll();
       const afterEv = evaluateOrder(order);
       if (afterEv.isCompleted) {
         closeOrderModal();
@@ -1082,12 +1527,16 @@
       }
     }
 
-    function undoPartReceived(ov, partId) {
+    async function undoPartReceived(ov, partId) {
       const order = state.orders.find(o => o.ov === ov);
-      const part = order.parts.find(p => p.id === partId);
-      part.receivedAt = null; part.receivedQuantity = 0;
-      saveOrders(); renderAll();
-      showToast(`Pedido reaberto.`, "info");
+      if (!order) return;
+      const part = (order.parts || []).find(p => p.id === partId);
+      if (!part) return;
+      part.receivedAt = null;
+      part.receivedQuantity = 0;
+      await persistOrder(order);
+      renderAll();
+      showToast("Pedido reaberto.", "info");
     }
 
     function populateNewOrderHelpers() {
@@ -1099,7 +1548,7 @@
       const chips = document.getElementById("vehicle-quick-chips");
       if (chips) {
         chips.innerHTML = vehicles.slice(0, 8).map(v => `
-          <button type="button" onclick="selectVehicleChip('${v.replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded border border-slate-300 bg-slate-50 hover:bg-blue-50 hover:border-[#1C69D4] hover:text-[#1C69D4] text-[11px] font-semibold text-slate-700 cursor-pointer transition">
+          <button type="button" onclick="selectVehicleChip('${v.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded border border-slate-300 bg-slate-50 hover:bg-blue-50 hover:border-[#1C69D4] hover:text-[#1C69D4] text-[11px] font-semibold text-slate-700 cursor-pointer transition">
             ${v}
           </button>
         `).join("");
@@ -1143,10 +1592,13 @@
       m.classList.remove("flex");
     }
 
-    function handleCreateOrder(e) {
+    async function handleCreateOrder(e) {
       e.preventDefault();
       const ov = document.getElementById("new-ov").value.trim();
-      if (state.orders.some(o => o.ov === ov)) { showToast("Esta OV já existe.", "error"); return; }
+      if (state.orders.some(o => o.ov === ov)) {
+        showToast("Esta OV já existe.", "error");
+        return;
+      }
 
       const mode = document.querySelector('input[name="new-initial-mode"]:checked')?.value || "AGUARDANDO_BRASIL";
       let obs = document.getElementById("new-obs").value.trim();
@@ -1174,7 +1626,7 @@
       const isImport = mode === "IDS" || mode === "IDS_AGUARDANDO_FAT";
       const partForecast = fatDate ? addDaysIso(fatDate, 7) : null;
 
-      state.orders.unshift({
+      const newOrder = {
         ov,
         orderDate: document.getElementById("new-date").value,
         customer: document.getElementById("new-customer").value.trim().toUpperCase(),
@@ -1199,8 +1651,10 @@
           deadlineAt: addDaysIso(idsOpened, 10), alertAt: addDaysIso(idsOpened, 11),
           forecastDate: null, notes: obs
         }] : []
-      });
-      saveOrders();
+      };
+
+      state.orders.unshift(newOrder);
+      await persistOrder(newOrder);
       closeNewOrderModal();
       e.target.reset();
       document.getElementById("new-date").value = TODAY_ISO;
@@ -1224,7 +1678,7 @@
         <tr class="even:bg-slate-50/50">
           <td class="border border-slate-300 py-2 px-2.5 text-center font-mono font-semibold">${o.ov}</td>
           <td class="border border-slate-300 py-2 px-2.5 text-center font-mono">${formatBrDate(o.orderDate)}</td>
-          <td class="border border-slate-300 py-2 px-2.5 text-center font-mono">${o.chassis.slice(-7)}</td>
+          <td class="border border-slate-300 py-2 px-2.5 text-center font-mono">${(o.chassis || "").slice(-7)}</td>
           <td class="border border-slate-300 py-2 px-2.5 text-center font-medium">${o.vehicle}</td>
           <td class="border border-slate-300 py-2 px-2.5">${o.customer}</td>
           <td class="border border-slate-300 py-2 px-2.5 text-center font-mono font-medium">${ev.isCompleted ? "Chegou" : (ev.overallForecast ? formatBrDate(ev.overallForecast) : "Sem Previsão")}</td>
@@ -1268,7 +1722,42 @@
         .catch(() => showToast("Erro ao gerar PNG.", "error"));
     }
 
-    renderAll();
+    // Expose event handlers for inline HTML attributes
+    Object.assign(window, {
+      getSeedOrders,
+      setAuthMode,
+      togglePasswordVisibility,
+      handleAuthSubmit,
+      handlePasswordReset,
+      handleSignOut,
+      setTab,
+      setCompletedStage,
+      clearDashFilters,
+      renderPriorityTable,
+      togglePostArrivalStage,
+      renderCompletedTable,
+      openOrderModal,
+      closeDeleteConfirmModal,
+      deleteCurrentOrder,
+      closeOrderModal,
+      setOrderPostArrivalStage,
+      saveOrderObservation,
+      handleAddNote,
+      enableIdsForOrder,
+      handleIdsUpdate,
+      markPartBilled,
+      markPartReceived,
+      undoPartReceived,
+      selectVehicleChip,
+      toggleNewOrderModeFields,
+      openNewOrderModal,
+      closeNewOrderModal,
+      handleCreateOrder,
+      renderReport,
+      exportReportPng
+    });
+
+    lucide.createIcons();
   </script>
 </body>
 </html>
