@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMW Parts Control — Saga BMW Goiânia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bmw-black: #0D1117;
+      --bmw-blue: #1C69D4;
+      --bmw-blue-hover: #1553AA;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F4F5F7;
+      color: #1E293B;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    .bmw-accent-bar {
+      height: 3px;
+      background: linear-gradient(90deg, #0066B1 0%, #0066B1 33.3%, #1C305C 33.3%, #1C305C 66.6%, #D32F2F 66.6%, #D32F2F 100%);
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP BAR -->
+  <header class="bg-[#0D1117] text-white no-print sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5 shrink-0">
+        <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+          <circle cx="32" cy="32" r="30" fill="#0D1117" stroke="#FFFFFF" stroke-width="2.5"/>
+          <circle cx="32" cy="32" r="20" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+          <path d="M32 12 A20 20 0 0 0 12 32 H32 V12 Z" fill="#1C69D4"/>
+          <path d="M32 52 A20 20 0 0 0 52 32 H32 V52 Z" fill="#1C69D4"/>
+          <circle cx="32" cy="32" r="20" stroke="#0D1117" stroke-width="1.5"/>
+          <line x1="32" y1="12" x2="32" y2="52" stroke="#0D1117" stroke-width="1.5"/>
+          <line x1="12" y1="32" x2="52" y2="32" stroke="#0D1117" stroke-width="1.5"/>
+        </svg>
+        <div class="leading-tight">
+          <div class="flex items-center gap-2">
+            <span class="font-bold tracking-tight text-[15px] text-white">BMW Parts Control</span>
+            <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded bg-white/10 text-slate-300 border border-white/10">Pós-Vendas</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Saga BMW Goiânia</p>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center h-full gap-1">
+        <button onclick="setTab('dashboard')" id="nav-dashboard" class="nav-btn h-full px-4 text-[13px] font-medium border-b-2 border-[#1C69D4] text-white flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+        </button>
+        <button onclick="setTab('completed')" id="nav-completed" class="nav-btn h-full px-4 text-[13px] font-medium border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i> Finalizados
+          <span id="nav-completed-badge" class="ml-0.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-slate-200">0</span>
+        </button>
+        <button onclick="setTab('reports')" id="nav-reports" class="nav-btn h-full px-4 text-[13px] font-medium border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Relatório Pós-Vendas
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden lg:flex items-center gap-1.5 bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[11px] text-slate-300 font-mono">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span>21/12/2026</span>
+        </div>
+        <button onclick="openNewOrderModal()" class="bg-[#1C69D4] hover:bg-[#1553AA] text-white text-xs font-semibold px-3.5 py-2 rounded flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Novo Pedido
+        </button>
+      </div>
+    </div>
+    <div class="flex md:hidden border-t border-white/10 overflow-x-auto px-2">
+      <button onclick="setTab('dashboard')" id="mnav-dashboard" class="mnav-btn px-3 py-2 text-xs font-medium text-white border-b-2 border-[#1C69D4] shrink-0">Dashboard</button>
+      <button onclick="setTab('completed')" id="mnav-completed" class="mnav-btn px-3 py-2 text-xs font-medium text-slate-400 border-b-2 border-transparent shrink-0">Finalizados</button>
+      <button onclick="setTab('reports')" id="mnav-reports" class="mnav-btn px-3 py-2 text-xs font-medium text-slate-400 border-b-2 border-transparent shrink-0">Relatório</button>
+    </div>
+    <div class="bmw-accent-bar"></div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-5">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="space-y-4">
+      <div class="bg-white rounded-md border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
+          <h2 class="text-[15px] font-bold text-slate-900">Pedidos em Andamento</h2>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="dash-search" oninput="renderPriorityTable()" placeholder="Buscar OV, cliente, chassi..." class="pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded bg-white focus:outline-none focus:border-[#1C69D4] w-48 sm:w-56" />
+            </div>
+            <select id="filter-consultor" onchange="renderPriorityTable()" class="text-xs border border-slate-300 rounded px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#1C69D4]">
+              <option value="">Todos os Consultores</option>
+            </select>
+            <select id="filter-vehicle" onchange="renderPriorityTable()" class="text-xs border border-slate-300 rounded px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#1C69D4]">
+              <option value="">Todos os Veículos</option>
+            </select>
+            <select id="filter-status" onchange="renderPriorityTable()" class="text-xs border border-slate-300 rounded px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#1C69D4]">
+              <option value="">Todas as Situações</option>
+              <option value="REABRIR_IDS">Alerta 11º Dia (Reabrir IDS)</option>
+              <option value="IDS_AGUARDANDO_FATURAMENTO">Aguardando Faturamento (IDS)</option>
+              <option value="IDS_AGUARDANDO_RETORNO">IDS Aguardando Retorno</option>
+              <option value="IDS_COM_PREVISAO">IDS c/ Previsão Informada</option>
+              <option value="AGUARDANDO_FATURAMENTO_BRASIL">Aguardando Faturamento (Brasil)</option>
+              <option value="FATURAMENTO_PARCIAL">Faturamento Parcial</option>
+              <option value="FATURAMENTO_COMPLETO">Faturado — Aguardando Chegada</option>
+              <option value="CHEGADA_PARCIAL">Chegada Parcial</option>
+            </select>
+            <select id="sort-mode" onchange="renderPriorityTable()" class="text-xs border border-slate-300 rounded px-2.5 py-1.5 bg-slate-50 font-medium text-slate-700 focus:outline-none focus:border-[#1C69D4]">
+              <option value="arrival_asc">Chegada mais próxima</option>
+              <option value="arrival_desc">Chegada mais distante</option>
+              <option value="ov_asc">Nº OV (crescente)</option>
+              <option value="customer_asc">Cliente (A–Z)</option>
+            </select>
+            <button onclick="clearDashFilters()" id="btn-clear-filters" class="hidden text-xs text-slate-600 hover:text-slate-900 border border-slate-300 px-2.5 py-1.5 rounded bg-slate-50 cursor-pointer">
+              Limpar
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">OV</th>
+                <th class="py-3 px-4">Cliente</th>
+                <th class="py-3 px-4">Veículo / Chassi</th>
+                <th class="py-3 px-4">Consultor</th>
+                <th class="py-3 px-4">IDS / 11º Dia</th>
+                <th class="py-3 px-4">Previsão</th>
+                <th class="py-3 px-4">Situação</th>
+              </tr>
+            </thead>
+            <tbody id="priority-tbody" class="divide-y divide-slate-200/70 text-[13px]"></tbody>
+          </table>
+        </div>
+        <div id="dash-footer" class="px-5 py-2.5 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: FINALIZADOS ==================== -->
+    <section id="tab-completed" class="hidden space-y-4">
+      <div class="bg-white rounded-md border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-white">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-[15px] font-bold text-slate-900 mr-2">Pedidos Finalizados</h2>
+            <button onclick="setCompletedStage('ALL')" id="stage-btn-ALL" class="stage-btn text-xs font-semibold px-3 py-1.5 rounded border bg-[#0D1117] text-white border-[#0D1117] cursor-pointer">
+              Todos (<span id="count-comp-all">0</span>)
+            </button>
+            <button onclick="setCompletedStage('NO_ESTOQUE')" id="stage-btn-NO_ESTOQUE" class="stage-btn text-xs font-semibold px-3 py-1.5 rounded border bg-white text-slate-700 border-slate-300 hover:bg-slate-50 cursor-pointer">
+              No Estoque / Aguardando Oficina (<span id="count-comp-estoque">0</span>)
+            </button>
+            <button onclick="setCompletedStage('APLICADO_NO_CARRO')" id="stage-btn-APLICADO_NO_CARRO" class="stage-btn text-xs font-semibold px-3 py-1.5 rounded border bg-white text-slate-700 border-slate-300 hover:bg-slate-50 cursor-pointer">
+              Aplicado no Carro / Entregue (<span id="count-comp-aplicado">0</span>)
+            </button>
+          </div>
+
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="comp-search" oninput="renderCompletedTable()" placeholder="Buscar OV, cliente, chassi..." class="pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded bg-white focus:outline-none focus:border-[#1C69D4] w-52" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">OV</th>
+                <th class="py-3 px-4">Cliente</th>
+                <th class="py-3 px-4">Veículo / Chassi</th>
+                <th class="py-3 px-4">Consultor</th>
+                <th class="py-3 px-4">Chegada</th>
+                <th class="py-3 px-4">Etapa Pós-Chegada</th>
+                <th class="py-3 px-4 text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="completed-tbody" class="divide-y divide-slate-100 text-[13px]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: RELATÓRIO PÓS-VENDAS ==================== -->
+    <section id="tab-reports" class="hidden space-y-4">
+      <div class="bg-white rounded-md border border-slate-200 shadow-xs px-5 py-3.5 no-print flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <select id="rep-consultor" onchange="renderReport()" class="border border-slate-300 rounded px-2.5 py-1.5 bg-white focus:outline-none focus:border-[#1C69D4]">
+            <option value="">Todos os Consultores</option>
+          </select>
+          <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded cursor-pointer select-none">
+            <input type="checkbox" id="rep-hide-done" checked onchange="renderReport()" class="accent-[#1C69D4]" />
+            Ocultar finalizados
+          </label>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="exportReportPng()" class="bg-[#1C69D4] hover:bg-[#1553AA] text-white text-xs font-semibold px-3.5 py-2 rounded flex items-center gap-1.5 cursor-pointer transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Baixar PNG
+          </button>
+          <button onclick="window.print()" class="bg-[#0D1117] hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded flex items-center gap-1.5 cursor-pointer transition">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Imprimir / PDF
+          </button>
+        </div>
+      </div>
+
+      <div id="report-card" class="bg-white rounded-md border border-slate-300 shadow-xs p-5 inline-block min-w-full">
+        <div class="bg-[#0D1117] text-white px-4 py-3 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3 shrink-0">
+            <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+              <circle cx="32" cy="32" r="30" fill="#0D1117" stroke="#FFFFFF" stroke-width="2.5"/>
+              <circle cx="32" cy="32" r="20" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+              <path d="M32 12 A20 20 0 0 0 12 32 H32 V12 Z" fill="#1C69D4"/>
+              <path d="M32 52 A20 20 0 0 0 52 32 H32 V52 Z" fill="#1C69D4"/>
+              <circle cx="32" cy="32" r="20" stroke="#0D1117" stroke-width="1.5"/>
+              <line x1="32" y1="12" x2="32" y2="52" stroke="#0D1117" stroke-width="1.5"/>
+              <line x1="12" y1="32" x2="52" y2="32" stroke="#0D1117" stroke-width="1.5"/>
+            </svg>
+            <div class="text-sm font-bold tracking-wide whitespace-nowrap">ACOMPANHAMENTO DE PEÇAS PEDIDOS SAGA BMW</div>
+          </div>
+          <div id="report-export-stamp" class="text-[11px] font-mono text-slate-300 text-right whitespace-nowrap shrink-0">
+            Baixado em 21/12/2026 às 22:19:00
+          </div>
+        </div>
+        <div class="bmw-accent-bar"></div>
+        <div>
+          <table class="w-full text-xs border-collapse border border-slate-300">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 text-[11px] uppercase tracking-wider">
+                <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">OV</th>
+                <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">Data</th>
+                <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">Chassi</th>
+                <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">Veículo</th>
+                <th class="border border-slate-300 py-2.5 px-2.5 text-left font-semibold whitespace-nowrap">Cliente</th>
+                <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">Previsão</th>
+                <th class="border border-slate-300 py-2.5 px-2.5 text-left font-semibold whitespace-nowrap">Observação</th>
+                <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">Consultor</th>
+              </tr>
+            </thead>
+            <tbody id="report-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: DETALHES DO PEDIDO -->
+  <div id="modal-order-detail" class="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-md max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#0D1117] text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="file-text" class="w-4 h-4 text-[#1C69D4]"></i>
+          <h3 id="modal-order-title" class="font-semibold text-sm font-mono">Detalhes do Pedido</h3>
+        </div>
+        <div class="flex items-center gap-3">
+          <button type="button" id="modal-delete-btn" onclick="deleteCurrentOrder()" title="Excluir pedido" class="text-slate-600 hover:text-rose-400 transition cursor-pointer p-1 rounded">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+          <button onclick="closeOrderModal()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div class="bmw-accent-bar shrink-0"></div>
+      <div id="modal-order-body" class="p-5 sm:p-6 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MODAL: NOVO PEDIDO -->
+  <div id="modal-new-order" class="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-md max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#0D1117] text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="package-plus" class="w-4 h-4 text-[#1C69D4]"></i>
+          <h3 class="font-semibold text-sm">Novo Pedido (OV)</h3>
+        </div>
+        <button onclick="closeNewOrderModal()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="bmw-accent-bar"></div>
+      <form onsubmit="handleCreateOrder(event)" class="p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Número da OV *</label>
+            <input type="text" id="new-ov" required placeholder="Ex: 803312001" class="w-full border border-slate-300 rounded px-3 py-2 font-mono focus:outline-none focus:border-[#1C69D4]" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Data do Pedido *</label>
+            <input type="date" id="new-date" required value="2026-12-21" class="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:border-[#1C69D4]" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Consultor *</label>
+            <input type="text" id="new-consultant" required list="consultant-suggestions" placeholder="Ex: SERGIO" class="w-full border border-slate-300 rounded px-3 py-2 uppercase focus:outline-none focus:border-[#1C69D4]" />
+            <datalist id="consultant-suggestions"></datalist>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-semibold text-slate-700 mb-1">Cliente *</label>
+            <input type="text" id="new-customer" required placeholder="Nome do cliente" class="w-full border border-slate-300 rounded px-3 py-2 uppercase focus:outline-none focus:border-[#1C69D4]" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Chassi *</label>
+            <input type="text" id="new-chassis" required placeholder="Ex: 9L48746" maxlength="17" class="w-full font-mono border border-slate-300 rounded px-3 py-2 uppercase focus:outline-none focus:border-[#1C69D4]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1.5">Veículo *</label>
+          <div class="flex flex-wrap gap-1.5 mb-2" id="vehicle-quick-chips"></div>
+          <input type="text" id="new-vehicle" required placeholder="Ex: X1, 320, X6..." class="w-full border border-slate-300 rounded px-3 py-2 uppercase focus:outline-none focus:border-[#1C69D4]" />
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-md p-3.5 space-y-3">
+          <div class="font-semibold text-slate-800">Situação inicial do pedido</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 bg-white border border-slate-200 rounded px-3 py-2 cursor-pointer">
+              <input type="radio" name="new-initial-mode" value="AGUARDANDO_BRASIL" checked onchange="toggleNewOrderModeFields()" class="accent-[#1C69D4]" />
+              <span class="font-medium text-slate-700">Aguardando faturamento (Brasil)</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white border border-slate-200 rounded px-3 py-2 cursor-pointer">
+              <input type="radio" name="new-initial-mode" value="IDS_AGUARDANDO_FAT" onchange="toggleNewOrderModeFields()" class="accent-[#1C69D4]" />
+              <span class="font-medium text-slate-700">Aguardando faturamento (IDS)</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white border border-slate-200 rounded px-3 py-2 cursor-pointer">
+              <input type="radio" name="new-initial-mode" value="IDS" onchange="toggleNewOrderModeFields()" class="accent-[#1C69D4]" />
+              <span class="font-medium text-slate-700">IDS em andamento / retorno</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white border border-slate-200 rounded px-3 py-2 cursor-pointer">
+              <input type="radio" name="new-initial-mode" value="FATURADO" onchange="toggleNewOrderModeFields()" class="accent-[#1C69D4]" />
+              <span class="font-medium text-slate-700">Já faturado</span>
+            </label>
+          </div>
+
+          <div id="new-mode-ids" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nº do IDS</label>
+              <input type="text" id="new-ids-num" placeholder="Ex: IDS000008947542" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 font-mono uppercase focus:outline-none focus:border-[#1C69D4]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Data de abertura do IDS</label>
+              <input type="date" id="new-ids-date" value="2026-12-21" class="w-full bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-[#1C69D4]" />
+            </div>
+          </div>
+
+          <div id="new-mode-fat" class="hidden pt-1">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Data do Faturamento (previsão automática +7 dias)</label>
+            <input type="date" id="new-fat-date" value="2026-12-21" class="w-full sm:w-1/2 bg-white border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-[#1C69D4]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Observação</label>
+          <input type="text" id="new-obs" placeholder="Ex: Aguardando faturamento" class="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:border-[#1C69D4]" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeNewOrderModal()" class="px-4 py-2 rounded border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded bg-[#1C69D4] hover:bg-[#1553AA] text-white font-semibold cursor-pointer">Salvar Pedido</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "bmw_parts_control_v5";
+    const TODAY_ISO = "2026-12-21";
+
+    function getCurrentTimestampLabel() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      return `${dd}/${mm}/${yyyy} às ${hh}:${min}:${ss}`;
+    }
+
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toast-container");
+      const colors = {
+        info: "bg-[#0D1117] text-white border-slate-700",
+        success: "bg-emerald-900 text-white border-emerald-700",
+        error: "bg-rose-900 text-white border-rose-700"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto px-4 py-2.5 rounded border shadow-lg text-xs font-medium flex items-center gap-2 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function parseIsoDate(iso) {
+      if (!iso) return null;
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDaysIso(iso, days) {
+      if (!iso) return null;
+      const dt = parseIsoDate(iso);
+      dt.setDate(dt.getDate() + days);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+
+    function formatBrDate(iso) {
+      if (!iso) return "—";
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function diffDaysIso(fromIso, toIso) {
+      if (!fromIso || !toIso) return null;
+      return Math.round((parseIsoDate(toIso) - parseIsoDate(fromIso)) / 86400000);
+    }
+
+    function getSeedOrders() {
+      const raw = [
+        ["803311086","2026-12-17","FT80865","I4","FRANCISCO","2026-12-24","FAT 17/12/2026","LEANDRO",null,null,"2026-12-17",true],
+        ["803310934","2026-12-16","4020245","320","CARLOS HENRIQUE","2026-12-25","FAT 18/12/2026","ALESSANDRA",null,null,"2026-12-18",true],
+        ["803311222","2026-12-18","WC61132","530i","WALTER MARQUES","2026-12-26","FAT 19/12/2026","ALESSANDRA",null,null,"2026-12-19",true],
+        ["803308352","2026-11-25","9L48746","X6","LIVIA FREITAS","2026-12-30","IDS000008897297 (10/12/2026)","SERGIO","IDS000008897297","2026-12-10",null,false],
+        ["800695987","2026-10-29","2R50240","MINI","LEONARDO TOLEDO","2027-01-05","IDS000008931889 (17/12/2026)","SERGIO","IDS000008931889","2026-12-17",null,false],
+        ["803310116","2026-12-09","9396415","X3","AMORIX ALIMENTOS","2027-01-11","FAT 17/12/2026","ALESSANDRA",null,null,"2026-12-17",true],
+        ["803310111","2026-12-09","CK69068","IX","MURILO DA SILVA","2027-01-11","IDS000008904925 (12/12/26) - Aguardando faturamento (IDS)","ALESSANDRA","IDS000008904925","2026-12-12",null,false],
+        ["803310460","2026-12-11","4029329","X1","SANDRA MARA CUNHA","2027-01-15","IDS000008904910 (12/12/26) - Aguardando faturamento (IDS)","SERGIO","IDS000008904910","2026-12-12",null,false],
+        ["803310442","2026-12-11","8G19525","BMW 330e","PEDRO HENRIQUE","2027-01-18","IDS000008934236 (17/12/26) - Aguardando faturamento (IDS)","ALESSANDRA","IDS000008934236","2026-12-17",null,false],
+        ["803311117","2026-12-17","9F77962","X7","MARCELO CRUVINEL",null,"IDS000008934212 (17/12/2026)","SERGIO","IDS000008934212","2026-12-17",null,false],
+        ["803311141","2026-12-17","4041661","X5","BRUNO DE CASTRO",null,"IDS000008934202 (17/12/2026)","SERGIO","IDS000008934202","2026-12-17",null,false],
+        ["803308674","2026-11-26","4023750","X1","ISAAC DE OLIVEIRA",null,"IDS000008897289 (10/12/2026) - Backorder (BO) 5376403 — BMW Alemanha / T-SARA","LEANDRO","IDS000008897289","2026-12-10",null,false],
+        ["803311342","2026-12-21","9076148","X3","LEMOS CONFECCOES",null,"IDS000008947542 (21/12/2026)","TAYNARA","IDS000008947542","2026-12-21",null,false],
+        ["803309837","2026-12-18","4036238","X1","J & J REVENDA AUTOMOTIVA",null,"Aguardando retorno T-sara (Peça veio errada)","ALESSANDRA",null,null,null,false],
+        ["803311336","2026-12-21","4008267","X1","JANDIRA CAMPOS",null,"Aguardando faturamento","TAYNARA",null,null,null,false]
+      ];
+      return raw.map(([ov, orderDate, chassis, vehicle, customer, manualForecast, obs, consultant, idsNum, idsOpened, fatDate, isBilled]) => {
+        const partForecast = fatDate ? addDaysIso(fatDate, 7) : manualForecast;
+        const isImport = Boolean(idsNum);
+        return {
+          ov, orderDate, chassis, vehicle, customer, consultant,
+          observation: obs,
+          manualForecast: manualForecast || "",
+          idsOpenedAt: idsOpened || null,
+          idsDeadlineAt: idsOpened ? addDaysIso(idsOpened, 10) : null,
+          idsAlertAt: idsOpened ? addDaysIso(idsOpened, 11) : null,
+          currentIdsNumber: idsNum || null,
+          postArrivalStage: "NO_ESTOQUE",
+          parts: [{
+            id: "P1", partNumber: "PEDIDO", description: obs || "Peça do pedido",
+            quantity: 1, origin: isImport ? "IMPORTACAO" : "BRASIL", unrestrictedStock: isImport ? 0 : 1,
+            fatDate: fatDate || null, estimatedArrivalDate: partForecast || null,
+            receivedAt: null, receivedQuantity: 0, billed: Boolean(isBilled)
+          }],
+          idsHistory: idsNum ? [{
+            ticketNumber: idsNum, openedAt: idsOpened,
+            deadlineAt: addDaysIso(idsOpened, 10), alertAt: addDaysIso(idsOpened, 11),
+            forecastDate: manualForecast || null, notes: obs
+          }] : []
+        };
+      });
+    }
+
+    let state = {
+      orders: loadOrders(),
+      modalOv: null,
+      activeTab: "dashboard",
+      completedStage: "ALL"
+    };
+
+    function loadOrders() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      const seed = getSeedOrders();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+      return seed;
+    }
+
+    function saveOrders() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.orders));
+    }
+
+    function hasImportOrIdsParts(order) {
+      return Boolean(order.currentIdsNumber) || order.parts.some(p => p.origin !== "BRASIL" || p.unrestrictedStock === 0);
+    }
+
+    function getIdsGoianiaForecast(isoDate) {
+      if (!isoDate) return null;
+      return addDaysIso(isoDate, 7);
+    }
+
+    function evaluateOrder(order) {
+      const totalParts = order.parts.reduce((s, p) => s + Number(p.quantity || 1), 0);
+      const billedQty = order.parts.filter(p => p.billed || p.fatDate).reduce((s, p) => s + Number(p.quantity || 1), 0);
+      const receivedQty = order.parts.reduce((s, p) => s + Number(p.receivedQuantity || (p.receivedAt ? p.quantity : 0)), 0);
+      const pendingParts = order.parts.filter(p => (p.receivedQuantity || (p.receivedAt ? p.quantity : 0)) < p.quantity);
+      const unbilledParts = order.parts.filter(p => !(p.billed || p.fatDate));
+      const hasUnbilledIdsEligible = unbilledParts.some(p => p.origin !== "BRASIL" || p.unrestrictedStock === 0 || Boolean(order.currentIdsNumber));
+      const showIdsSection = hasImportOrIdsParts(order);
+      const isCompleted = totalParts > 0 && receivedQty >= totalParts;
+
+      const cycleExpiredWithoutBilling = Boolean(
+        !isCompleted &&
+        showIdsSection &&
+        order.idsAlertAt &&
+        TODAY_ISO >= order.idsAlertAt &&
+        hasUnbilledIdsEligible &&
+        billedQty < totalParts
+      );
+
+      let code = "AGUARDANDO_FATURAMENTO_BRASIL";
+      let actionLabel = "Aguardando faturamento (Brasil)";
+      let badgeClass = "bg-amber-50 text-amber-800 border-amber-200";
+      let dotClass = "bg-amber-500";
+      let rowClass = "bg-white hover:bg-slate-50/90";
+
+      if (isCompleted) {
+        code = "CONCLUIDO";
+        actionLabel = "Chegou";
+        badgeClass = "bg-emerald-50 text-emerald-800 border-emerald-200";
+        dotClass = "bg-emerald-600";
+        rowClass = "bg-emerald-50/75 hover:bg-emerald-100/75";
+      } else if (receivedQty > 0 && receivedQty < totalParts) {
+        code = "CHEGADA_PARCIAL";
+        actionLabel = "Chegada parcial";
+        badgeClass = "bg-purple-50 text-purple-800 border-purple-200";
+        dotClass = "bg-purple-600";
+        rowClass = "bg-purple-50/70 hover:bg-purple-100/70";
+      } else if (cycleExpiredWithoutBilling) {
+        code = "REABRIR_IDS";
+        actionLabel = "10d vencidos s/ faturar — Reabrir IDS";
+        badgeClass = "bg-red-100 text-red-800 border-red-300 font-semibold";
+        dotClass = "bg-red-600";
+        rowClass = "bg-red-50/90 hover:bg-red-100/80";
+      } else if (totalParts > 0 && billedQty >= totalParts) {
+        code = "FATURAMENTO_COMPLETO";
+        actionLabel = "Faturado — Aguardando chegada";
+        badgeClass = "bg-sky-100 text-sky-900 border-sky-300 font-medium";
+        dotClass = "bg-[#1C69D4]";
+        rowClass = "bg-sky-50/85 hover:bg-sky-100/80";
+      } else if (billedQty > 0 && billedQty < totalParts) {
+        code = "FATURAMENTO_PARCIAL";
+        actionLabel = "Faturamento parcial";
+        badgeClass = "bg-sky-50 text-sky-800 border-sky-200";
+        dotClass = "bg-sky-500";
+        rowClass = "bg-sky-50/55 hover:bg-sky-100/65";
+      } else if (order.currentIdsNumber) {
+        const obsLower = (order.observation || "").toLowerCase();
+        const isWaitingIdsBilling = obsLower.includes("aguardando faturamento");
+        const hasForecast = order.parts.some(p => p.estimatedArrivalDate) || Boolean(order.manualForecast);
+        if (isWaitingIdsBilling) {
+          code = "IDS_AGUARDANDO_FATURAMENTO";
+          actionLabel = "Aguardando faturamento (IDS)";
+          badgeClass = "bg-cyan-50 text-cyan-900 border-cyan-300 font-medium";
+          dotClass = "bg-cyan-600";
+          rowClass = "bg-cyan-50/65 hover:bg-cyan-100/75";
+        } else if (hasForecast) {
+          code = "IDS_COM_PREVISAO";
+          actionLabel = "IDS c/ previsão (+7d Gyn)";
+          badgeClass = "bg-orange-50 text-orange-800 border-orange-200";
+          dotClass = "bg-orange-500";
+          rowClass = "bg-orange-50/55 hover:bg-orange-100/65";
+        } else {
+          code = "IDS_AGUARDANDO_RETORNO";
+          actionLabel = "Aguardando retorno IDS";
+          badgeClass = "bg-indigo-50 text-indigo-800 border-indigo-200";
+          dotClass = "bg-indigo-600";
+          rowClass = "bg-indigo-50/55 hover:bg-indigo-100/65";
+        }
+      } else {
+        actionLabel = "Aguardando faturamento (Brasil)";
+        rowClass = "bg-amber-50/45 hover:bg-amber-100/55";
+      }
+
+      let overallForecast = null;
+      if (pendingParts.length > 0) {
+        const dates = pendingParts.map(p => {
+          if (p.fatDate) return addDaysIso(p.fatDate, 7);
+          if (cycleExpiredWithoutBilling) return null;
+          if (p.estimatedArrivalDate) return p.estimatedArrivalDate;
+          if (order.manualForecast) return getIdsGoianiaForecast(order.manualForecast);
+          return null;
+        });
+        if (!dates.some(d => !d)) {
+          overallForecast = dates.reduce((a, b) => (a > b ? a : b));
+        }
+      }
+
+      const daysUntilArrival = overallForecast ? diffDaysIso(TODAY_ISO, overallForecast) : null;
+      let arrivalSortKey = 999999;
+      if (isCompleted) arrivalSortKey = 9999999;
+      else if (daysUntilArrival !== null) arrivalSortKey = daysUntilArrival;
+      else arrivalSortKey = 900000;
+
+      const lastReceivedDate = order.parts.map(p => p.receivedAt).filter(Boolean).sort().pop() || TODAY_ISO;
+      const postArrivalStage = order.postArrivalStage || "NO_ESTOQUE";
+
+      return {
+        code, actionLabel, badgeClass, dotClass, rowClass,
+        totalParts, billedQty, receivedQty, isCompleted,
+        overallForecast, daysUntilArrival, arrivalSortKey,
+        showIdsSection, lastReceivedDate, postArrivalStage
+      };
+    }
+
+    function setTab(tabName) {
+      state.activeTab = tabName;
+      ["dashboard", "completed", "reports"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+        const btn = document.getElementById(`nav-${t}`);
+        const mbtn = document.getElementById(`mnav-${t}`);
+        if (t === tabName) {
+          btn.className = "nav-btn h-full px-4 text-[13px] font-medium border-b-2 border-[#1C69D4] text-white flex items-center gap-1.5 transition cursor-pointer";
+          mbtn.className = "mnav-btn px-3 py-2 text-xs font-medium text-white border-b-2 border-[#1C69D4] shrink-0";
+        } else {
+          btn.className = "nav-btn h-full px-4 text-[13px] font-medium border-b-2 border-transparent text-slate-400 hover:text-white flex items-center gap-1.5 transition cursor-pointer";
+          mbtn.className = "mnav-btn px-3 py-2 text-xs font-medium text-slate-400 border-b-2 border-transparent shrink-0";
+        }
+      });
+      renderAll();
+    }
+
+    function setCompletedStage(stage) {
+      state.completedStage = stage;
+      ["ALL", "NO_ESTOQUE", "APLICADO_NO_CARRO"].forEach(s => {
+        const btn = document.getElementById(`stage-btn-${s}`);
+        if (!btn) return;
+        if (s === stage) {
+          btn.className = "stage-btn text-xs font-semibold px-3 py-1.5 rounded border bg-[#0D1117] text-white border-[#0D1117] cursor-pointer";
+        } else {
+          btn.className = "stage-btn text-xs font-semibold px-3 py-1.5 rounded border bg-white text-slate-700 border-slate-300 hover:bg-slate-50 cursor-pointer";
+        }
+      });
+      renderCompletedTable();
+    }
+
+    function clearDashFilters() {
+      document.getElementById("dash-search").value = "";
+      document.getElementById("filter-consultor").value = "";
+      document.getElementById("filter-vehicle").value = "";
+      document.getElementById("filter-status").value = "";
+      document.getElementById("sort-mode").value = "arrival_asc";
+      renderPriorityTable();
+    }
+
+    function renderAll() {
+      populateDropdownFilters();
+      updateCompletedBadge();
+      renderPriorityTable();
+      renderCompletedTable();
+      renderReport();
+      if (state.modalOv) renderOrderModalContent();
+      lucide.createIcons();
+    }
+
+    function updateCompletedBadge() {
+      const completedOrders = state.orders.filter(o => evaluateOrder(o).isCompleted);
+      const estoqueCount = completedOrders.filter(o => evaluateOrder(o).postArrivalStage === "NO_ESTOQUE").length;
+      const aplicadoCount = completedOrders.filter(o => evaluateOrder(o).postArrivalStage === "APLICADO_NO_CARRO").length;
+
+      const el = document.getElementById("nav-completed-badge");
+      if (el) el.textContent = completedOrders.length;
+      const cAll = document.getElementById("count-comp-all");
+      const cEst = document.getElementById("count-comp-estoque");
+      const cApl = document.getElementById("count-comp-aplicado");
+      if (cAll) cAll.textContent = completedOrders.length;
+      if (cEst) cEst.textContent = estoqueCount;
+      if (cApl) cApl.textContent = aplicadoCount;
+    }
+
+    function populateDropdownFilters() {
+      const consultors = [...new Set(state.orders.map(o => o.consultant).filter(Boolean))].sort();
+      const vehicles = [...new Set(state.orders.map(o => o.vehicle).filter(Boolean))].sort();
+
+      ["filter-consultor", "rep-consultor"].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const cur = sel.value;
+        sel.innerHTML = `<option value="">Todos os Consultores</option>` + consultors.map(c => `<option value="${c}">${c}</option>`).join("");
+        sel.value = cur;
+      });
+
+      const vSel = document.getElementById("filter-vehicle");
+      if (vSel) {
+        const curV = vSel.value;
+        vSel.innerHTML = `<option value="">Todos os Veículos</option>` + vehicles.map(v => `<option value="${v}">${v}</option>`).join("");
+        vSel.value = curV;
+      }
+    }
+
+    function renderPriorityTable() {
+      const q = (document.getElementById("dash-search").value || "").toLowerCase().trim();
+      const fCons = document.getElementById("filter-consultor").value;
+      const fVeh = document.getElementById("filter-vehicle").value;
+      const fStat = document.getElementById("filter-status").value;
+      const sortMode = document.getElementById("sort-mode").value;
+      const hasFilters = Boolean(q || fCons || fVeh || fStat || sortMode !== "arrival_asc");
+      document.getElementById("btn-clear-filters").classList.toggle("hidden", !hasFilters);
+
+      const list = state.orders
+        .map(order => ({ order, ev: evaluateOrder(order) }))
+        .filter(({ order, ev }) => {
+          if (ev.isCompleted) return false;
+          if (fCons && order.consultant !== fCons) return false;
+          if (fVeh && order.vehicle !== fVeh) return false;
+          if (fStat && ev.code !== fStat) return false;
+          if (q && !(order.ov.toLowerCase().includes(q) || order.customer.toLowerCase().includes(q) || order.chassis.toLowerCase().includes(q) || order.vehicle.toLowerCase().includes(q))) return false;
+          return true;
+        })
+        .sort((a, b) => {
+          if (sortMode === "arrival_desc") return b.ev.arrivalSortKey - a.ev.arrivalSortKey;
+          if (sortMode === "ov_asc") return a.order.ov.localeCompare(b.order.ov);
+          if (sortMode === "customer_asc") return a.order.customer.localeCompare(b.order.customer);
+          return a.ev.arrivalSortKey - b.ev.arrivalSortKey;
+        });
+
+      const activeTotal = state.orders.filter(o => !evaluateOrder(o).isCompleted).length;
+      const tbody = document.getElementById("priority-tbody");
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">Nenhum pedido encontrado.</td></tr>`;
+      } else {
+        tbody.innerHTML = list.map(({ order, ev }) => {
+          const forecastText = ev.overallForecast
+            ? `<span class="font-mono font-semibold text-slate-900">${formatBrDate(ev.overallForecast)}</span> <span class="text-[11px] font-mono text-slate-600">(${ev.daysUntilArrival}d)</span>`
+            : `<span class="text-slate-400 italic text-xs">Sem previsão</span>`;
+
+          const idsInfo = ev.showIdsSection && order.currentIdsNumber
+            ? `<div class="font-mono text-[12px] font-semibold text-slate-800">${order.currentIdsNumber}</div>
+               <div class="text-[11px] text-slate-500 font-mono">11ºd: ${formatBrDate(order.idsAlertAt)}</div>`
+            : `<span class="text-slate-400 text-xs">—</span>`;
+
+          return `
+            <tr onclick="openOrderModal('${order.ov}')" class="${ev.rowClass} transition cursor-pointer">
+              <td class="py-3.5 px-4 font-mono font-semibold text-[#1C69D4] whitespace-nowrap">${order.ov}</td>
+              <td class="py-3.5 px-4 font-medium text-slate-900">${order.customer}</td>
+              <td class="py-3.5 px-4 text-xs text-slate-700 whitespace-nowrap"><span class="font-semibold text-slate-900">${order.vehicle}</span> &bull; <span class="font-mono">${order.chassis}</span></td>
+              <td class="py-3.5 px-4 text-xs text-slate-700 font-medium">${order.consultant}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">${idsInfo}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">${forecastText}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] border ${ev.badgeClass}">
+                  <span class="w-1.5 h-1.5 rounded-full ${ev.dotClass}"></span>
+                  ${ev.actionLabel}
+                </span>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+      document.getElementById("dash-footer").innerHTML = `<span>Exibindo <strong>${list.length}</strong> de <strong>${activeTotal}</strong> pedidos</span><span>Clique para abrir</span>`;
+    }
+
+    function togglePostArrivalStage(e, ov) {
+      e.stopPropagation();
+      const order = state.orders.find(o => o.ov === ov);
+      if (!order) return;
+      order.postArrivalStage = order.postArrivalStage === "APLICADO_NO_CARRO" ? "NO_ESTOQUE" : "APLICADO_NO_CARRO";
+      saveOrders();
+      renderAll();
+      showToast(
+        order.postArrivalStage === "APLICADO_NO_CARRO"
+          ? `OV ${ov} marcada como Aplicada no Carro / Entregue.`
+          : `OV ${ov} marcada como No Estoque / Aguardando Oficina.`,
+        "success"
+      );
+    }
+
+    function renderCompletedTable() {
+      const q = (document.getElementById("comp-search").value || "").toLowerCase().trim();
+      const list = state.orders
+        .map(order => ({ order, ev: evaluateOrder(order) }))
+        .filter(({ order, ev }) => {
+          if (!ev.isCompleted) return false;
+          if (state.completedStage !== "ALL" && ev.postArrivalStage !== state.completedStage) return false;
+          if (q && !(order.ov.toLowerCase().includes(q) || order.customer.toLowerCase().includes(q) || order.chassis.toLowerCase().includes(q) || order.vehicle.toLowerCase().includes(q))) return false;
+          return true;
+        });
+
+      const tbody = document.getElementById("completed-tbody");
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">Nenhum pedido nesta etapa.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(({ order, ev }) => {
+        const isApplied = ev.postArrivalStage === "APLICADO_NO_CARRO";
+        const stageBadge = isApplied
+          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] border bg-slate-100 text-slate-800 border-slate-300 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-slate-700"></span>Aplicado no Carro / Entregue</span>`
+          : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] border bg-amber-50 text-amber-900 border-amber-300 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>No Estoque / Aguardando Oficina</span>`;
+
+        const btnLabel = isApplied ? "Voltar p/ Estoque" : "Marcar Aplicado no Carro";
+
+        return `
+          <tr onclick="openOrderModal('${order.ov}')" class="${isApplied ? 'bg-slate-50/70' : 'bg-amber-50/35'} hover:bg-blue-50/40 transition cursor-pointer">
+            <td class="py-3.5 px-4 font-mono font-semibold text-slate-900 whitespace-nowrap">${order.ov}</td>
+            <td class="py-3.5 px-4 font-medium text-slate-800">${order.customer}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap"><span class="font-semibold text-slate-800">${order.vehicle}</span> &bull; <span class="font-mono">${order.chassis}</span></td>
+            <td class="py-3.5 px-4 text-xs text-slate-600 font-medium">${order.consultant}</td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-700 whitespace-nowrap">${formatBrDate(ev.lastReceivedDate)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${stageBadge}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <button onclick="togglePostArrivalStage(event, '${order.ov}')" class="text-[11px] font-semibold px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 cursor-pointer">
+                ${btnLabel}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openOrderModal(ov) {
+      state.modalOv = ov;
+      const m = document.getElementById("modal-order-detail");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      renderOrderModalContent();
+      lucide.createIcons();
+    }
+
+    function deleteCurrentOrder() {
+      const ov = state.modalOv;
+      if (!ov) return;
+      const order = state.orders.find(o => o.ov === ov);
+      if (!order) return;
+      if (!confirm(`Excluir o pedido OV ${ov} (${order.customer})?`)) return;
+      state.orders = state.orders.filter(o => o.ov !== ov);
+      saveOrders();
+      closeOrderModal();
+      renderAll();
+      showToast(`Pedido OV ${ov} excluído.`, "info");
+    }
+
+    function closeOrderModal() {
+      state.modalOv = null;
+      const m = document.getElementById("modal-order-detail");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function renderOrderModalContent() {
+      const order = state.orders.find(o => o.ov === state.modalOv);
+      if (!order) return;
+      const ev = evaluateOrder(order);
+
+      document.getElementById("modal-order-title").textContent = `OV ${order.ov} — ${order.customer}`;
+
+      const idsSectionHtml = ev.showIdsSection ? `
+        <div class="bg-slate-50 border border-slate-200 rounded-md p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-xs text-slate-800">IDS</h4>
+            <div class="text-[11px] font-mono text-slate-600">
+              Atual: <strong class="text-slate-900">${order.currentIdsNumber || "—"}</strong> &bull;
+              11ºd: <strong class="${ev.code === 'REABRIR_IDS' ? 'text-red-700' : 'text-slate-900'}">${formatBrDate(order.idsAlertAt)}</strong>
+            </div>
+          </div>
+          <form onsubmit="handleIdsUpdate(event, '${order.ov}')" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-1">Nº do IDS</label>
+              <input type="text" id="ids-ticket" required placeholder="Nº do IDS" class="w-full border border-slate-300 rounded px-2.5 py-2 bg-white font-mono focus:outline-none focus:border-[#1C69D4]" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-1">Abertura IDS</label>
+              <input type="date" id="ids-opened" required value="${TODAY_ISO}" class="w-full border border-slate-300 rounded px-2.5 py-2 bg-white focus:outline-none focus:border-[#1C69D4]" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-1">Prev. Cajamar (+7d)</label>
+              <input type="date" id="ids-forecast" class="w-full border border-slate-300 rounded px-2.5 py-2 bg-white focus:outline-none focus:border-[#1C69D4]" />
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="w-full bg-[#0D1117] hover:bg-slate-800 text-white font-semibold rounded px-3 py-2 cursor-pointer transition">Salvar IDS</button>
+            </div>
+          </form>
+        </div>
+      ` : `
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-md px-4 py-2.5">
+          <span class="text-xs font-medium text-slate-700">Brasil</span>
+          <button type="button" onclick="enableIdsForOrder('${order.ov}')" class="text-xs font-semibold text-[#1C69D4] hover:underline cursor-pointer">+ Abrir IDS</button>
+        </div>
+      `;
+
+      const postArrivalSelectorHtml = ev.isCompleted ? `
+        <div class="bg-slate-50 border border-slate-200 rounded-md p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs font-semibold text-slate-800">Situação após chegada:</div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="setOrderPostArrivalStage('${order.ov}', 'NO_ESTOQUE')" class="text-xs font-semibold px-3 py-1.5 rounded border cursor-pointer ${ev.postArrivalStage === 'NO_ESTOQUE' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-slate-700 border-slate-300'}">
+              No Estoque / Aguardando Oficina
+            </button>
+            <button type="button" onclick="setOrderPostArrivalStage('${order.ov}', 'APLICADO_NO_CARRO')" class="text-xs font-semibold px-3 py-1.5 rounded border cursor-pointer ${ev.postArrivalStage === 'APLICADO_NO_CARRO' ? 'bg-[#0D1117] text-white border-[#0D1117]' : 'bg-white text-slate-700 border-slate-300'}">
+              Aplicado no Carro / Entregue
+            </button>
+          </div>
+        </div>
+      ` : "";
+
+      document.getElementById("modal-order-body").innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+            <div class="text-xs text-slate-600 space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] border ${ev.badgeClass}">
+                  <span class="w-1.5 h-1.5 rounded-full ${ev.dotClass}"></span>${ev.actionLabel}
+                </span>
+                <span>Veículo: <strong class="text-slate-900">${order.vehicle}</strong></span>
+                <span>Chassi: <strong class="font-mono text-slate-900">${order.chassis}</strong></span>
+                <span>Consultor: <strong class="text-slate-900">${order.consultant}</strong></span>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <input type="text" id="order-obs-input" value="${(order.observation || "").replace(/"/g, "&quot;")}" placeholder="Observação do pedido..." class="flex-1 text-xs border border-slate-300 rounded px-2.5 py-1.5 focus:outline-none focus:border-[#1C69D4]" />
+                <button type="button" onclick="saveOrderObservation('${order.ov}')" class="text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded cursor-pointer">Salvar Obs</button>
+              </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded px-3.5 py-2 text-right">
+              <div class="text-[10px] uppercase text-slate-500 font-semibold">Previsão</div>
+              <div class="text-sm font-mono font-bold text-slate-900">${ev.isCompleted ? "Chegou" : (ev.overallForecast ? formatBrDate(ev.overallForecast) : "Sem previsão")}</div>
+            </div>
+          </div>
+
+          ${postArrivalSelectorHtml}
+
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-xs text-slate-800">Controle do Pedido</h4>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-md">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="py-2.5 px-3">Pedido / Detalhe</th>
+                    <th class="py-2.5 px-3">Faturamento</th>
+                    <th class="py-2.5 px-3">Previsão</th>
+                    <th class="py-2.5 px-3 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${order.parts.map(p => {
+                    const est = p.fatDate ? addDaysIso(p.fatDate, 7) : p.estimatedArrivalDate;
+                    const done = Boolean(p.receivedAt) || (p.receivedQuantity || 0) >= p.quantity;
+                    return `
+                      <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3">
+                          <div class="font-mono font-semibold text-slate-800">OV ${order.ov}</div>
+                          <div class="text-[11px] text-slate-500">${p.description}</div>
+                        </td>
+                        <td class="py-2.5 px-3 font-mono">${p.fatDate ? formatBrDate(p.fatDate) : (p.billed ? "Faturado" : "Pendente")}</td>
+                        <td class="py-2.5 px-3 font-mono">${done ? "Chegou" : (est ? formatBrDate(est) : "—")}</td>
+                        <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1.5">
+                          ${!done ? `<button onclick="markPartBilled('${order.ov}', '${p.id}')" class="bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer">Marcar Faturado</button>` : ""}
+                          ${!done ? `<button onclick="markPartReceived('${order.ov}', '${p.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-[11px] font-semibold cursor-pointer">Marcar que Chegou</button>` : `<button onclick="undoPartReceived('${order.ov}', '${p.id}')" class="bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer">Reabrir</button>`}
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+
+            <form onsubmit="handleAddNote(event, '${order.ov}')" class="flex items-center gap-2 text-xs pt-1">
+              <input type="text" id="note-desc" required placeholder="Adicionar observação ou informação ao pedido..." class="flex-1 border border-slate-300 rounded px-3 py-2 focus:outline-none focus:border-[#1C69D4]" />
+              <button type="submit" class="bg-[#1C69D4] hover:bg-[#1553AA] text-white font-semibold rounded px-3.5 py-2 cursor-pointer transition">+ Observação</button>
+            </form>
+          </div>
+
+          ${idsSectionHtml}
+        </div>
+      `;
+    }
+
+    function setOrderPostArrivalStage(ov, stage) {
+      const order = state.orders.find(o => o.ov === ov);
+      if (!order) return;
+      order.postArrivalStage = stage;
+      saveOrders();
+      renderAll();
+      showToast(stage === "APLICADO_NO_CARRO" ? "Marcado como Aplicado no Carro / Entregue." : "Marcado como No Estoque / Aguardando Oficina.", "success");
+    }
+
+    function saveOrderObservation(ov) {
+      const order = state.orders.find(o => o.ov === ov);
+      const val = document.getElementById("order-obs-input").value.trim();
+      order.observation = val;
+      if (order.parts.length > 0 && val) {
+        order.parts[0].description = val;
+      }
+      saveOrders();
+      renderAll();
+      showToast("Observação salva.", "success");
+    }
+
+    function handleAddNote(e, ov) {
+      e.preventDefault();
+      const order = state.orders.find(o => o.ov === ov);
+      const txt = document.getElementById("note-desc").value.trim();
+      if (!txt) return;
+      order.observation = order.observation ? `${order.observation} • ${txt}` : txt;
+      if (order.parts.length > 0) {
+        order.parts[0].description = order.observation;
+      }
+      saveOrders();
+      renderAll();
+      showToast("Observação adicionada.", "success");
+    }
+
+    function enableIdsForOrder(ov) {
+      const order = state.orders.find(o => o.ov === ov);
+      order.parts.forEach(p => { p.origin = "IMPORTACAO"; p.unrestrictedStock = 0; });
+      saveOrders(); renderAll();
+      setTimeout(() => { const el = document.getElementById("ids-ticket"); if (el) el.focus(); }, 50);
+    }
+
+    function handleIdsUpdate(e, ov) {
+      e.preventDefault();
+      const order = state.orders.find(o => o.ov === ov);
+      const ticket = document.getElementById("ids-ticket").value.trim().toUpperCase();
+      const openedAt = document.getElementById("ids-opened").value;
+      const cajamarForecast = document.getElementById("ids-forecast").value || null;
+      const goianiaForecast = cajamarForecast ? getIdsGoianiaForecast(cajamarForecast) : null;
+
+      order.currentIdsNumber = ticket;
+      order.idsOpenedAt = openedAt;
+      order.idsDeadlineAt = addDaysIso(openedAt, 10);
+      order.idsAlertAt = addDaysIso(openedAt, 11);
+      order.manualForecast = cajamarForecast || "";
+      order.parts.forEach(p => {
+        if (!p.fatDate && !p.billed) {
+          p.estimatedArrivalDate = goianiaForecast;
+        }
+      });
+      order.idsHistory.push({
+        ticketNumber: ticket,
+        openedAt,
+        deadlineAt: order.idsDeadlineAt,
+        alertAt: order.idsAlertAt,
+        cajamarForecast,
+        goianiaForecast
+      });
+      saveOrders(); renderAll();
+      showToast(
+        goianiaForecast
+          ? `IDS ${ticket} salvo • Prev. Goiânia: ${formatBrDate(goianiaForecast)} (+7d).`
+          : `IDS ${ticket} salvo.`,
+        "success"
+      );
+    }
+
+    function markPartBilled(ov, partId) {
+      const order = state.orders.find(o => o.ov === ov);
+      const part = order.parts.find(p => p.id === partId);
+      part.billed = true; part.fatDate = TODAY_ISO; part.estimatedArrivalDate = addDaysIso(TODAY_ISO, 7);
+      saveOrders(); renderAll();
+      showToast(`Marcado como faturado (${formatBrDate(part.estimatedArrivalDate)}).`, "success");
+    }
+
+    function markPartReceived(ov, partId) {
+      const order = state.orders.find(o => o.ov === ov);
+      const part = order.parts.find(p => p.id === partId);
+      part.billed = true;
+      part.receivedAt = TODAY_ISO;
+      part.receivedQuantity = part.quantity;
+      order.postArrivalStage = order.postArrivalStage || "NO_ESTOQUE";
+      saveOrders(); renderAll();
+      const afterEv = evaluateOrder(order);
+      if (afterEv.isCompleted) {
+        closeOrderModal();
+        showToast(`OV ${ov} finalizada (No Estoque / Aguardando Oficina).`, "success");
+      }
+    }
+
+    function undoPartReceived(ov, partId) {
+      const order = state.orders.find(o => o.ov === ov);
+      const part = order.parts.find(p => p.id === partId);
+      part.receivedAt = null; part.receivedQuantity = 0;
+      saveOrders(); renderAll();
+      showToast(`Pedido reaberto.`, "info");
+    }
+
+    function populateNewOrderHelpers() {
+      const consultors = [...new Set(state.orders.map(o => o.consultant).filter(Boolean))].sort();
+      const dl = document.getElementById("consultant-suggestions");
+      if (dl) dl.innerHTML = consultors.map(c => `<option value="${c}">`).join("");
+
+      const vehicles = [...new Set([...state.orders.map(o => o.vehicle).filter(Boolean), "X1", "320", "X3", "X5", "X6", "MINI"])];
+      const chips = document.getElementById("vehicle-quick-chips");
+      if (chips) {
+        chips.innerHTML = vehicles.slice(0, 8).map(v => `
+          <button type="button" onclick="selectVehicleChip('${v.replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded border border-slate-300 bg-slate-50 hover:bg-blue-50 hover:border-[#1C69D4] hover:text-[#1C69D4] text-[11px] font-semibold text-slate-700 cursor-pointer transition">
+            ${v}
+          </button>
+        `).join("");
+      }
+    }
+
+    function selectVehicleChip(v) {
+      const inp = document.getElementById("new-vehicle");
+      if (inp) {
+        inp.value = v;
+        inp.focus();
+      }
+    }
+
+    function toggleNewOrderModeFields() {
+      const mode = document.querySelector('input[name="new-initial-mode"]:checked')?.value || "AGUARDANDO_BRASIL";
+      const idsBox = document.getElementById("new-mode-ids");
+      const fatBox = document.getElementById("new-mode-fat");
+      const needsIds = mode === "IDS" || mode === "IDS_AGUARDANDO_FAT";
+      if (idsBox) {
+        idsBox.classList.toggle("hidden", !needsIds);
+        idsBox.classList.toggle("grid", needsIds);
+      }
+      if (fatBox) {
+        fatBox.classList.toggle("hidden", mode !== "FATURADO");
+      }
+    }
+
+    function openNewOrderModal() {
+      populateNewOrderHelpers();
+      toggleNewOrderModeFields();
+      const m = document.getElementById("modal-new-order");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+      setTimeout(() => document.getElementById("new-ov")?.focus(), 40);
+    }
+
+    function closeNewOrderModal() {
+      const m = document.getElementById("modal-new-order");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function handleCreateOrder(e) {
+      e.preventDefault();
+      const ov = document.getElementById("new-ov").value.trim();
+      if (state.orders.some(o => o.ov === ov)) { showToast("Esta OV já existe.", "error"); return; }
+
+      const mode = document.querySelector('input[name="new-initial-mode"]:checked')?.value || "AGUARDANDO_BRASIL";
+      let obs = document.getElementById("new-obs").value.trim();
+      let idsNum = null;
+      let idsOpened = null;
+      let fatDate = null;
+      let isBilled = false;
+
+      if (mode === "IDS_AGUARDANDO_FAT") {
+        idsNum = (document.getElementById("new-ids-num").value.trim().toUpperCase()) || "IDS-PENDENTE";
+        idsOpened = document.getElementById("new-ids-date").value || TODAY_ISO;
+        if (!obs) obs = `${idsNum} (${formatBrDate(idsOpened)}) - Aguardando faturamento (IDS)`;
+      } else if (mode === "IDS") {
+        idsNum = (document.getElementById("new-ids-num").value.trim().toUpperCase()) || "IDS-PENDENTE";
+        idsOpened = document.getElementById("new-ids-date").value || TODAY_ISO;
+        if (!obs) obs = `${idsNum} (${formatBrDate(idsOpened)})`;
+      } else if (mode === "FATURADO") {
+        fatDate = document.getElementById("new-fat-date").value || TODAY_ISO;
+        isBilled = true;
+        if (!obs) obs = `FAT ${formatBrDate(fatDate)}`;
+      } else if (!obs) {
+        obs = "Aguardando faturamento";
+      }
+
+      const isImport = mode === "IDS" || mode === "IDS_AGUARDANDO_FAT";
+      const partForecast = fatDate ? addDaysIso(fatDate, 7) : null;
+
+      state.orders.unshift({
+        ov,
+        orderDate: document.getElementById("new-date").value,
+        customer: document.getElementById("new-customer").value.trim().toUpperCase(),
+        consultant: document.getElementById("new-consultant").value.trim().toUpperCase(),
+        chassis: document.getElementById("new-chassis").value.trim().toUpperCase(),
+        vehicle: document.getElementById("new-vehicle").value.trim().toUpperCase(),
+        observation: obs,
+        manualForecast: "",
+        idsOpenedAt: idsOpened,
+        idsDeadlineAt: idsOpened ? addDaysIso(idsOpened, 10) : null,
+        idsAlertAt: idsOpened ? addDaysIso(idsOpened, 11) : null,
+        currentIdsNumber: idsNum,
+        postArrivalStage: "NO_ESTOQUE",
+        parts: [{
+          id: "P1", partNumber: "PEDIDO", description: obs || "Pedido",
+          quantity: 1, origin: isImport ? "IMPORTACAO" : "BRASIL", unrestrictedStock: isImport ? 0 : 1,
+          fatDate, estimatedArrivalDate: partForecast,
+          receivedAt: null, receivedQuantity: 0, billed: isBilled
+        }],
+        idsHistory: idsNum ? [{
+          ticketNumber: idsNum, openedAt: idsOpened,
+          deadlineAt: addDaysIso(idsOpened, 10), alertAt: addDaysIso(idsOpened, 11),
+          forecastDate: null, notes: obs
+        }] : []
+      });
+      saveOrders();
+      closeNewOrderModal();
+      e.target.reset();
+      document.getElementById("new-date").value = TODAY_ISO;
+      document.getElementById("new-ids-date").value = TODAY_ISO;
+      document.getElementById("new-fat-date").value = TODAY_ISO;
+      toggleNewOrderModeFields();
+      renderAll();
+      openOrderModal(ov);
+      showToast(`Pedido OV ${ov} criado.`, "success");
+    }
+
+    function renderReport() {
+      const fCons = document.getElementById("rep-consultor").value;
+      const hideDone = document.getElementById("rep-hide-done").checked;
+      const rows = state.orders
+        .map(o => ({ o, ev: evaluateOrder(o) }))
+        .filter(({ o, ev }) => (!fCons || o.consultant === fCons) && (!hideDone || !ev.isCompleted))
+        .sort((a, b) => a.ev.arrivalSortKey - b.ev.arrivalSortKey);
+
+      document.getElementById("report-tbody").innerHTML = rows.map(({ o, ev }) => `
+        <tr class="even:bg-slate-50/50">
+          <td class="border border-slate-300 py-2 px-2.5 text-center font-mono font-semibold">${o.ov}</td>
+          <td class="border border-slate-300 py-2 px-2.5 text-center font-mono">${formatBrDate(o.orderDate)}</td>
+          <td class="border border-slate-300 py-2 px-2.5 text-center font-mono">${o.chassis.slice(-7)}</td>
+          <td class="border border-slate-300 py-2 px-2.5 text-center font-medium">${o.vehicle}</td>
+          <td class="border border-slate-300 py-2 px-2.5">${o.customer}</td>
+          <td class="border border-slate-300 py-2 px-2.5 text-center font-mono font-medium">${ev.isCompleted ? "Chegou" : (ev.overallForecast ? formatBrDate(ev.overallForecast) : "Sem Previsão")}</td>
+          <td class="border border-slate-300 py-2 px-2.5">${o.observation || ""}</td>
+          <td class="border border-slate-300 py-2 px-2.5 text-center font-medium">${o.consultant}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportReportPng() {
+      const stampEl = document.getElementById("report-export-stamp");
+      const cardEl = document.getElementById("report-card");
+      const generatedAt = getCurrentTimestampLabel();
+      stampEl.textContent = `Baixado em ${generatedAt}`;
+
+      const rect = cardEl.getBoundingClientRect();
+      const exportWidth = Math.ceil(Math.max(cardEl.scrollWidth, rect.width));
+      const exportHeight = Math.ceil(Math.max(cardEl.scrollHeight, rect.height));
+
+      htmlToImage.toPng(cardEl, {
+        backgroundColor: "#ffffff",
+        pixelRatio: 2,
+        width: exportWidth,
+        height: exportHeight,
+        style: {
+          margin: "0",
+          maxWidth: "none",
+          width: `${exportWidth}px`,
+          height: `${exportHeight}px`,
+          overflow: "visible"
+        }
+      })
+        .then(dataUrl => {
+          const a = document.createElement("a");
+          const fileStamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+          a.download = `relatorio-pos-vendas-saga-bmw-${fileStamp}.png`;
+          a.href = dataUrl;
+          a.click();
+          showToast(`PNG baixado (${generatedAt}).`, "success");
+        })
+        .catch(() => showToast("Erro ao gerar PNG.", "error"));
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
