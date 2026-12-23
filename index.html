@@ -9,7 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Open+Sans:wght@700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bmw-black: #0A0C0F;
@@ -49,41 +49,64 @@
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72);
     }
 
-    /* Etiqueta de Prateleira — exatamente no padrão da imagem enviada */
+    /* Etiqueta de Prateleira — idêntica ao PDF Cópia de CESTA 01.pdf (OpenSans-Bold 25.68pt, A4) */
     .shelf-label-text {
-      font-family: 'Calibri', 'Carlito', 'Segoe UI', 'Inter', Arial, sans-serif;
+      font-family: 'Open Sans', 'Inter', Arial, sans-serif;
       font-weight: 700;
       color: #000000;
-      line-height: 1.48;
-      letter-spacing: 0.01em;
+      line-height: 1.73;
+      letter-spacing: 0;
     }
 
     #print-label-area {
       display: none;
     }
 
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
     @media print {
       .no-print { display: none !important; }
-      body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; }
+      html, body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+      }
       body.printing-label > *:not(#print-label-area) {
         display: none !important;
       }
       body.printing-label #print-label-area {
-        display: flex !important;
-        flex-direction: column;
-        justify-content: flex-end;
-        align-items: flex-start;
-        min-height: 92vh;
-        width: 100%;
-        padding: 18mm 14mm;
-        box-sizing: border-box;
+        display: block !important;
+        position: relative !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
         background: #FFFFFF !important;
+        box-sizing: border-box !important;
       }
       body.printing-label .shelf-label-text {
-        font-size: 20pt !important;
+        position: absolute !important;
+        left: 82.35pt !important;
+        bottom: 84.76pt !important;
+        font-family: 'Open Sans', Arial, sans-serif !important;
+        font-size: 25.68pt !important;
         font-weight: 700 !important;
         color: #000000 !important;
-        line-height: 1.5 !important;
+        line-height: 44.6pt !important;
+        letter-spacing: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        white-space: nowrap !important;
+      }
+      body.printing-label .shelf-label-text div {
+        margin: 0 !important;
+        padding: 0 !important;
+        line-height: 44.6pt !important;
       }
     }
 
@@ -516,7 +539,7 @@
       <div class="bmw-accent-bar"></div>
       <div class="p-5 space-y-4">
         <p class="text-xs text-slate-600">
-          Pré-visualização exata da etiqueta pronta para imprimir ou salvar em PDF no mesmo estilo e fonte em negrito.
+          Pré-visualização idêntica ao modelo (<strong>Open Sans Bold</strong>, tamanho 25,68 pt, A4, posicionada no rodapé esquerdo).
         </p>
 
         <div class="border border-slate-300 bg-white p-6 rounded-sm shadow-inner">
