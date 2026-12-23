@@ -1821,11 +1821,11 @@
       if (mode === "IDS_AGUARDANDO_FAT") {
         idsNum = (document.getElementById("new-ids-num").value.trim().toUpperCase()) || "IDS-PENDENTE";
         idsOpened = document.getElementById("new-ids-date").value || TODAY_ISO;
-        if (!obs) obs = `${idsNum} (${formatBrDate(idsOpened)}) - Aguardando faturamento (IDS)`;
+        if (!obs) obs = `${idsNum} (${formatBrDate(idsOpened)}) — Peça em importação, aguardando faturamento`;
       } else if (mode === "IDS") {
         idsNum = (document.getElementById("new-ids-num").value.trim().toUpperCase()) || "IDS-PENDENTE";
         idsOpened = document.getElementById("new-ids-date").value || TODAY_ISO;
-        if (!obs) obs = `${idsNum} (${formatBrDate(idsOpened)})`;
+        if (!obs) obs = `${idsNum} (${formatBrDate(idsOpened)}) — Peça em importação, aguardando retorno do IDS`;
       } else if (mode === "TSARA") {
         const rawIds = document.getElementById("new-ids-num").value.trim().toUpperCase();
         idsNum = rawIds || null;
@@ -1834,9 +1834,9 @@
       } else if (mode === "FATURADO") {
         fatDate = document.getElementById("new-fat-date").value || TODAY_ISO;
         isBilled = true;
-        if (!obs) obs = `FAT ${formatBrDate(fatDate)}`;
+        if (!obs) obs = `Faturado em ${formatBrDate(fatDate)} — Aguardando chegada`;
       } else if (!obs) {
-        obs = "Aguardando faturamento";
+        obs = "Peça no Brasil — Aguardando faturamento";
       }
 
       const isImport = mode === "IDS" || mode === "IDS_AGUARDANDO_FAT" || (mode === "TSARA" && Boolean(idsNum));
@@ -1883,6 +1883,69 @@
       showToast(`Pedido OV ${ov} criado.`, "success");
     }
 
+    function formatReportObservation(o, ev) {
+      const rawObs = (o.observation || "").trim();
+      const obsLower = rawObs.toLowerCase();
+
+      // 1. Se já chegou / concluído
+      if (ev.isCompleted) {
+        return rawObs ? `Peça recebida — ${rawObs}` : "Peça recebida";
+      }
+
+      // 2. Se for T-SARA (mantém o detalhe se existir)
+      if (ev.code === "AGUARDANDO_RETORNO_TSARA" || obsLower.includes("t-sara")) {
+        if (!rawObs || obsLower === "aguardando retorno t-sara") {
+          return "Aguardando retorno T-SARA";
+        }
+        return rawObs;
+      }
+
+      // 3. Se estiver faturado (completo ou parcial)
+      if (ev.code === "FATURAMENTO_COMPLETO" || ev.code === "FATURAMENTO_PARCIAL") {
+        const fatDate = (o.parts || []).map(p => p.fatDate).filter(Boolean).sort().pop();
+        if (fatDate) {
+          return `Faturado em ${formatBrDate(fatDate)} — Aguardando chegada`;
+        }
+        const fatMatch = rawObs.match(/^FAT\s+(\d{2}\/\d{2}\/\d{2,4})$/i);
+        if (fatMatch) {
+          return `Faturado em ${fatMatch[1]} — Aguardando chegada`;
+        }
+        if (obsLower.includes("aguardando chegada")) {
+          return rawObs;
+        }
+        return rawObs ? `${rawObs} — Aguardando chegada` : "Faturado — Aguardando chegada";
+      }
+
+      // 4. Se tiver só "FAT dd/mm/aaaa" na observação mesmo sem flag de faturado
+      const plainFatMatch = rawObs.match(/^FAT\s+(\d{2}\/\d{2}\/\d{2,4})$/i);
+      if (plainFatMatch) {
+        return `Faturado em ${plainFatMatch[1]} — Aguardando chegada`;
+      }
+
+      // 5. Se for IDS / Importação
+      if (o.currentIdsNumber || /^IDS\d+/i.test(rawObs)) {
+        const idsLabel = o.currentIdsNumber
+          ? `${o.currentIdsNumber}${o.idsOpenedAt ? ` (${formatBrDate(o.idsOpenedAt)})` : ""}`
+          : rawObs;
+
+        if (obsLower.includes("aguardando faturamento")) {
+          return `${idsLabel} — Peça em importação, aguardando faturamento`;
+        }
+        // Se for apenas o código IDS e data (ex: IDS000008934212 (17/12/2026))
+        if (/^IDS[\w-]+(\s*\(\d{2}\/\d{2}\/\d{2,4}\))?$/i.test(rawObs) || !rawObs) {
+          return `${idsLabel} — Peça em importação, aguardando retorno do IDS`;
+        }
+        return rawObs;
+      }
+
+      // 6. Se for peça no Brasil aguardando faturamento
+      if (!rawObs || obsLower === "aguardando faturamento" || obsLower === "aguardando faturamento (brasil)") {
+        return "Peça no Brasil — Aguardando faturamento";
+      }
+
+      return rawObs;
+    }
+
     function renderReport() {
       const fCons = document.getElementById("rep-consultor").value;
       const hideDone = document.getElementById("rep-hide-done").checked;
@@ -1899,7 +1962,7 @@
           <td class="border border-slate-300 py-2 px-2.5 text-center font-medium">${o.vehicle}</td>
           <td class="border border-slate-300 py-2 px-2.5">${o.customer}</td>
           <td class="border border-slate-300 py-2 px-2.5 text-center font-mono font-medium">${ev.isCompleted ? "Chegou" : (ev.overallForecast ? formatBrDate(ev.overallForecast) : "Sem Previsão")}</td>
-          <td class="border border-slate-300 py-2 px-2.5">${o.observation || ""}</td>
+          <td class="border border-slate-300 py-2 px-2.5">${formatReportObservation(o, ev)}</td>
           <td class="border border-slate-300 py-2 px-2.5 text-center font-medium">${o.consultant}</td>
         </tr>
       `).join("");
