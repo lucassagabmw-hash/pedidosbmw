@@ -49,9 +49,42 @@
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72);
     }
 
+    /* Etiqueta de Prateleira — exatamente no padrão da imagem enviada */
+    .shelf-label-text {
+      font-family: 'Calibri', 'Carlito', 'Segoe UI', 'Inter', Arial, sans-serif;
+      font-weight: 700;
+      color: #000000;
+      line-height: 1.48;
+      letter-spacing: 0.01em;
+    }
+
+    #print-label-area {
+      display: none;
+    }
+
     @media print {
       .no-print { display: none !important; }
-      body { background: #FFFFFF !important; }
+      body { background: #FFFFFF !important; margin: 0 !important; padding: 0 !important; }
+      body.printing-label > *:not(#print-label-area) {
+        display: none !important;
+      }
+      body.printing-label #print-label-area {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: flex-start;
+        min-height: 92vh;
+        width: 100%;
+        padding: 18mm 14mm;
+        box-sizing: border-box;
+        background: #FFFFFF !important;
+      }
+      body.printing-label .shelf-label-text {
+        font-size: 20pt !important;
+        font-weight: 700 !important;
+        color: #000000 !important;
+        line-height: 1.5 !important;
+      }
     }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -61,6 +94,9 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+  <!-- ÁREA OCULTA EXCLUSIVA PARA IMPRESSÃO / PDF DA ETIQUETA DE PRATELEIRA -->
+  <div id="print-label-area" aria-hidden="true"></div>
 
   <!-- ==================== LUXURY DEALER LOGIN PORTAL ==================== -->
   <section id="auth-gate" class="dealer-portal-bg fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
@@ -448,7 +484,7 @@
   </div>
 
   <!-- MODAL: DETALHES DO PEDIDO -->
-  <div id="modal-order-detail" class="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] hidden items-center justify-center z-50 p-4">
+  <div id="modal-order-detail" class="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] hidden items-center justify-center z-50 p-4 no-print">
     <div class="bg-white rounded-sm max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-[#0A0C0F] text-white px-5 py-3.5 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2">
@@ -467,8 +503,40 @@
     </div>
   </div>
 
+  <!-- MODAL: ETIQUETA DE PRATELEIRA (PRÉ-VISUALIZAÇÃO & IMPRESSÃO/PDF) -->
+  <div id="modal-shelf-label" class="fixed inset-0 bg-slate-950/70 backdrop-blur-[1px] hidden items-center justify-center z-50 p-4 no-print">
+    <div class="bg-white rounded-sm max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-[#0A0C0F] text-white px-5 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="printer" class="w-4 h-4 text-[#1C69D4]"></i>
+          <h3 class="font-semibold text-sm">Etiqueta de Prateleira (PDF / Impressão)</h3>
+        </div>
+        <button onclick="closeShelfLabelModal()" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="bmw-accent-bar"></div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-600">
+          Pré-visualização exata da etiqueta pronta para imprimir ou salvar em PDF no mesmo estilo e fonte em negrito.
+        </p>
+
+        <div class="border border-slate-300 bg-white p-6 rounded-sm shadow-inner">
+          <div id="shelf-label-preview" class="shelf-label-text text-[18px]"></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeShelfLabelModal()" class="px-4 py-2 rounded-sm border border-slate-300 text-slate-700 text-xs font-medium hover:bg-slate-50 cursor-pointer">
+            Fechar
+          </button>
+          <button type="button" onclick="printCurrentShelfLabel()" class="px-4 py-2 rounded-sm bg-[#0A0C0F] hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Imprimir / Salvar PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: CONFIRMAÇÃO DE EXCLUSÃO -->
-  <div id="modal-confirm-delete" class="fixed inset-0 bg-slate-950/70 hidden items-center justify-center z-50 p-4">
+  <div id="modal-confirm-delete" class="fixed inset-0 bg-slate-950/70 hidden items-center justify-center z-50 p-4 no-print">
     <div class="bg-white rounded-sm max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-[#0A0C0F] text-white px-4 py-3 flex items-center justify-between">
         <span class="text-xs font-bold uppercase tracking-wider">Confirmar Exclusão</span>
@@ -486,10 +554,10 @@
   </div>
 
   <!-- Toast Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
   <!-- MODAL: NOVO PEDIDO -->
-  <div id="modal-new-order" class="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] hidden items-center justify-center z-50 p-4">
+  <div id="modal-new-order" class="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] hidden items-center justify-center z-50 p-4 no-print">
     <div class="bg-white rounded-sm max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-[#0A0C0F] text-white px-5 py-3.5 flex items-center justify-between">
         <div class="flex items-center gap-2">
@@ -641,6 +709,7 @@
     let state = {
       orders: [],
       modalOv: null,
+      labelOv: null,
       activeTab: "dashboard",
       completedStage: "ALL"
     };
@@ -822,7 +891,9 @@
         }
         state.orders = [];
         state.modalOv = null;
+        state.labelOv = null;
         closeOrderModal();
+        closeShelfLabelModal();
         closeNewOrderModal();
         closeDeleteConfirmModal();
         await signOut(auth);
@@ -884,6 +955,73 @@
       }
       lucide.createIcons();
     });
+
+    // ==================== ETIQUETA DE PRATELEIRA (PDF / IMPRESSÃO) ====================
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildShelfLabelHtml(order) {
+      const customer = escapeHtml((order.customer || "").toUpperCase());
+      const vehicle = escapeHtml((order.vehicle || "").toUpperCase());
+      const chassisLast7 = escapeHtml((order.chassis || "").toUpperCase().slice(-7));
+      const ov = escapeHtml(order.ov || "");
+      const consultant = escapeHtml((order.consultant || "").toUpperCase());
+
+      return `
+        <div>CLIENTE: ${customer}</div>
+        <div>VEÍCULO: ${vehicle}</div>
+        <div>CHASSI: ${chassisLast7}</div>
+        <div>PEDIDO: ${ov}</div>
+        <div>CONSULTOR (A): ${consultant}</div>
+      `;
+    }
+
+    function openShelfLabelModal(ov, e) {
+      if (e) e.stopPropagation();
+      const order = state.orders.find(o => o.ov === ov);
+      if (!order) return;
+      state.labelOv = ov;
+
+      const html = buildShelfLabelHtml(order);
+      document.getElementById("shelf-label-preview").innerHTML = html;
+      document.getElementById("print-label-area").innerHTML = `<div class="shelf-label-text">${html}</div>`;
+
+      const modal = document.getElementById("modal-shelf-label");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      lucide.createIcons();
+    }
+
+    function closeShelfLabelModal() {
+      state.labelOv = null;
+      const modal = document.getElementById("modal-shelf-label");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function printCurrentShelfLabel() {
+      const order = state.orders.find(o => o.ov === state.labelOv);
+      if (!order) return;
+
+      const html = buildShelfLabelHtml(order);
+      document.getElementById("print-label-area").innerHTML = `<div class="shelf-label-text">${html}</div>`;
+
+      document.body.classList.add("printing-label");
+      const cleanup = () => {
+        document.body.classList.remove("printing-label");
+        window.removeEventListener("afterprint", cleanup);
+      };
+      window.addEventListener("afterprint", cleanup);
+      window.print();
+      // Fallback para navegadores que não disparam afterprint rapidamente
+      setTimeout(cleanup, 1200);
+    }
 
     // ==================== DOMAIN & UI FUNCTIONS ====================
 
@@ -1256,7 +1394,10 @@
             <td class="py-3.5 px-4 text-xs text-slate-600 font-medium">${order.consultant}</td>
             <td class="py-3.5 px-4 font-mono text-xs text-slate-700 whitespace-nowrap">${formatBrDate(ev.lastReceivedDate)}</td>
             <td class="py-3.5 px-4 whitespace-nowrap">${stageBadge}</td>
-            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5">
+              <button onclick="openShelfLabelModal('${order.ov}', event)" title="Imprimir etiqueta da prateleira (PDF)" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-sm border border-slate-800 bg-[#0A0C0F] hover:bg-slate-800 text-white cursor-pointer transition">
+                <i data-lucide="printer" class="w-3 h-3"></i> Etiqueta PDF
+              </button>
               <button onclick="togglePostArrivalStage(event, '${order.ov}')" class="text-[11px] font-semibold px-2.5 py-1 rounded-sm border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 cursor-pointer">
                 ${btnLabel}
               </button>
@@ -1357,7 +1498,10 @@
       const postArrivalSelectorHtml = ev.isCompleted ? `
         <div class="bg-slate-50 border border-slate-200 rounded-sm p-3.5 flex flex-wrap items-center justify-between gap-3">
           <div class="text-xs font-semibold text-slate-800">Situação após chegada:</div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openShelfLabelModal('${order.ov}')" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-sm border border-slate-800 bg-[#0A0C0F] hover:bg-slate-800 text-white cursor-pointer transition">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i> Imprimir Etiqueta (PDF)
+            </button>
             <button type="button" onclick="setOrderPostArrivalStage('${order.ov}', 'NO_ESTOQUE')" class="text-xs font-semibold px-3 py-1.5 rounded-sm border cursor-pointer ${ev.postArrivalStage === 'NO_ESTOQUE' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-slate-700 border-slate-300'}">
               No Estoque / Aguardando Oficina
             </button>
@@ -1551,7 +1695,9 @@
       const afterEv = evaluateOrder(order);
       if (afterEv.isCompleted) {
         closeOrderModal();
-        showToast(`OV ${ov} finalizada (No Estoque / Aguardando Oficina).`, "success");
+        showToast(`OV ${ov} finalizada! Etiqueta pronta para imprimir.`, "success");
+        // Abre automaticamente a etiqueta de prateleira para imprimir/salvar PDF
+        openShelfLabelModal(ov);
       }
     }
 
@@ -1767,6 +1913,9 @@
       closeDeleteConfirmModal,
       deleteCurrentOrder,
       closeOrderModal,
+      openShelfLabelModal,
+      closeShelfLabelModal,
+      printCurrentShelfLabel,
       setOrderPostArrivalStage,
       saveOrderObservation,
       handleAddNote,
