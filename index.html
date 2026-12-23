@@ -363,6 +363,7 @@
                 <option value="REABRIR_IDS">Alerta 11º Dia (Reabrir IDS)</option>
                 <option value="IDS_AGUARDANDO_FATURAMENTO">Aguardando Faturamento (IDS)</option>
                 <option value="IDS_AGUARDANDO_RETORNO">IDS Aguardando Retorno</option>
+                <option value="AGUARDANDO_RETORNO_TSARA">Aguardando retorno T-SARA</option>
                 <option value="IDS_COM_PREVISAO">IDS c/ Previsão Informada</option>
                 <option value="AGUARDANDO_FATURAMENTO_BRASIL">Aguardando Faturamento (Brasil)</option>
                 <option value="FATURAMENTO_PARCIAL">Faturamento Parcial</option>
@@ -642,6 +643,10 @@
             <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-sm px-3 py-2 cursor-pointer">
               <input type="radio" name="new-initial-mode" value="FATURADO" onchange="toggleNewOrderModeFields()" class="accent-[#1C69D4]" />
               <span class="font-medium text-slate-700">Já faturado</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white border border-slate-200 rounded-sm px-3 py-2 cursor-pointer sm:col-span-2">
+              <input type="radio" name="new-initial-mode" value="TSARA" onchange="toggleNewOrderModeFields()" class="accent-[#1C69D4]" />
+              <span class="font-medium text-slate-700">Aguardando retorno T-SARA</span>
             </label>
           </div>
 
@@ -1162,6 +1167,15 @@
         badgeClass = "bg-sky-50 text-sky-800 border-sky-200";
         dotClass = "bg-sky-500";
         rowClass = "bg-sky-50/55 hover:bg-sky-100/65";
+      } else if (
+        order.initialStatus === "AGUARDANDO_RETORNO_TSARA" ||
+        (order.observation || "").toLowerCase().includes("t-sara")
+      ) {
+        code = "AGUARDANDO_RETORNO_TSARA";
+        actionLabel = "Aguardando retorno T-SARA";
+        badgeClass = "bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200 font-medium";
+        dotClass = "bg-fuchsia-600";
+        rowClass = "bg-fuchsia-50/55 hover:bg-fuchsia-100/65";
       } else if (order.currentIdsNumber) {
         const obsLower = (order.observation || "").toLowerCase();
         const isWaitingIdsBilling = obsLower.includes("aguardando faturamento");
@@ -1764,7 +1778,7 @@
       const mode = document.querySelector('input[name="new-initial-mode"]:checked')?.value || "AGUARDANDO_BRASIL";
       const idsBox = document.getElementById("new-mode-ids");
       const fatBox = document.getElementById("new-mode-fat");
-      const needsIds = mode === "IDS" || mode === "IDS_AGUARDANDO_FAT";
+      const needsIds = mode === "IDS" || mode === "IDS_AGUARDANDO_FAT" || mode === "TSARA";
       if (idsBox) {
         idsBox.classList.toggle("hidden", !needsIds);
         idsBox.classList.toggle("grid", needsIds);
@@ -1812,6 +1826,11 @@
         idsNum = (document.getElementById("new-ids-num").value.trim().toUpperCase()) || "IDS-PENDENTE";
         idsOpened = document.getElementById("new-ids-date").value || TODAY_ISO;
         if (!obs) obs = `${idsNum} (${formatBrDate(idsOpened)})`;
+      } else if (mode === "TSARA") {
+        const rawIds = document.getElementById("new-ids-num").value.trim().toUpperCase();
+        idsNum = rawIds || null;
+        idsOpened = rawIds ? (document.getElementById("new-ids-date").value || TODAY_ISO) : null;
+        if (!obs) obs = "Aguardando retorno T-SARA";
       } else if (mode === "FATURADO") {
         fatDate = document.getElementById("new-fat-date").value || TODAY_ISO;
         isBilled = true;
@@ -1820,7 +1839,7 @@
         obs = "Aguardando faturamento";
       }
 
-      const isImport = mode === "IDS" || mode === "IDS_AGUARDANDO_FAT";
+      const isImport = mode === "IDS" || mode === "IDS_AGUARDANDO_FAT" || (mode === "TSARA" && Boolean(idsNum));
       const partForecast = fatDate ? addDaysIso(fatDate, 7) : null;
 
       const newOrder = {
@@ -1831,6 +1850,7 @@
         chassis: document.getElementById("new-chassis").value.trim().toUpperCase(),
         vehicle: document.getElementById("new-vehicle").value.trim().toUpperCase(),
         observation: obs,
+        initialStatus: mode === "TSARA" ? "AGUARDANDO_RETORNO_TSARA" : mode,
         manualForecast: "",
         idsOpenedAt: idsOpened,
         idsDeadlineAt: idsOpened ? addDaysIso(idsOpened, 10) : null,
