@@ -1821,11 +1821,11 @@
       if (mode === "IDS_AGUARDANDO_FAT") {
         idsNum = (document.getElementById("new-ids-num").value.trim().toUpperCase()) || "IDS-PENDENTE";
         idsOpened = document.getElementById("new-ids-date").value || TODAY_ISO;
-        if (!obs) obs = `${idsNum} (${formatBrDate(idsOpened)}) — Peça em importação, aguardando faturamento`;
+        if (!obs) obs = `${idsNum} (${formatBrDate(idsOpened)}) — Aguardando faturamento (Importação)`;
       } else if (mode === "IDS") {
         idsNum = (document.getElementById("new-ids-num").value.trim().toUpperCase()) || "IDS-PENDENTE";
         idsOpened = document.getElementById("new-ids-date").value || TODAY_ISO;
-        if (!obs) obs = `${idsNum} (${formatBrDate(idsOpened)}) — Peça em importação, aguardando retorno do IDS`;
+        if (!obs) obs = `${idsNum} (${formatBrDate(idsOpened)}) — Aguardando retorno do IDS (Importação)`;
       } else if (mode === "TSARA") {
         const rawIds = document.getElementById("new-ids-num").value.trim().toUpperCase();
         idsNum = rawIds || null;
@@ -1836,7 +1836,7 @@
         isBilled = true;
         if (!obs) obs = `Faturado em ${formatBrDate(fatDate)} — Aguardando chegada`;
       } else if (!obs) {
-        obs = "Peça no Brasil — Aguardando faturamento";
+        obs = "Aguardando faturamento (Brasil)";
       }
 
       const isImport = mode === "IDS" || mode === "IDS_AGUARDANDO_FAT" || (mode === "TSARA" && Boolean(idsNum));
@@ -1929,18 +1929,23 @@
           : rawObs;
 
         if (obsLower.includes("aguardando faturamento")) {
-          return `${idsLabel} — Peça em importação, aguardando faturamento`;
+          return `${idsLabel} — Aguardando faturamento (Importação)`;
         }
         // Se for apenas o código IDS e data (ex: IDS000008934212 (17/12/2026))
         if (/^IDS[\w-]+(\s*\(\d{2}\/\d{2}\/\d{2,4}\))?$/i.test(rawObs) || !rawObs) {
-          return `${idsLabel} — Peça em importação, aguardando retorno do IDS`;
+          return `${idsLabel} — Aguardando retorno do IDS (Importação)`;
         }
         return rawObs;
       }
 
       // 6. Se for peça no Brasil aguardando faturamento
-      if (!rawObs || obsLower === "aguardando faturamento" || obsLower === "aguardando faturamento (brasil)") {
-        return "Peça no Brasil — Aguardando faturamento";
+      if (
+        !rawObs ||
+        obsLower === "aguardando faturamento" ||
+        obsLower === "aguardando faturamento (brasil)" ||
+        obsLower === "peça no brasil — aguardando faturamento"
+      ) {
+        return "Aguardando faturamento (Brasil)";
       }
 
       return rawObs;
