@@ -502,6 +502,51 @@
             </table>
           </div>
         </div>
+
+        <!-- BLOCO SEPARADO NO FINAL: COPIAR PARA AS 3 PLANILHAS (EXCEL) -->
+        <div class="bg-white rounded-sm border border-slate-200 shadow-xs p-5 no-print space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Copiar Dados para Planilhas (Excel)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Copia já separado por colunas (pronto para colar com Ctrl + V em cada planilha).</p>
+            </div>
+            <span id="excel-delivered-pending-badge" class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-xs border bg-amber-50 text-amber-900 border-amber-300">
+              0 pendentes de cópia (Entregues)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="border border-slate-200 rounded-sm p-3.5 bg-slate-50/50 flex flex-col justify-between gap-3">
+              <div>
+                <div class="font-bold text-slate-800">1. Pedidos em Trânsito</div>
+                <div class="text-[11px] text-slate-500 mt-1">OV, Data, Chassi, Veículo, Cliente, Previsão, Observação, Consultor</div>
+              </div>
+              <button type="button" onclick="copyTransitForExcel()" class="w-full bg-[#1C69D4] hover:bg-[#1553AA] text-white font-semibold py-2 px-3 rounded-sm flex items-center justify-center gap-1.5 cursor-pointer transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Pedidos em Trânsito
+              </button>
+            </div>
+
+            <div class="border border-slate-200 rounded-sm p-3.5 bg-slate-50/50 flex flex-col justify-between gap-3">
+              <div>
+                <div class="font-bold text-slate-800">2. Pedidos em Estoque</div>
+                <div class="text-[11px] text-slate-500 mt-1">OV, Disponível, Chassi, Veículo, Cliente, Consultor</div>
+              </div>
+              <button type="button" onclick="copyStockForExcel()" class="w-full bg-[#0A0C0F] hover:bg-slate-800 text-white font-semibold py-2 px-3 rounded-sm flex items-center justify-center gap-1.5 cursor-pointer transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Pedidos em Estoque
+              </button>
+            </div>
+
+            <div class="border border-slate-200 rounded-sm p-3.5 bg-slate-50/50 flex flex-col justify-between gap-3">
+              <div>
+                <div class="font-bold text-slate-800">3. Pedidos Entregues (Novos)</div>
+                <div class="text-[11px] text-slate-500 mt-1">OV, Data Entregue, Chassi, Veículo, Cliente, Consultor — só o que ainda não foi copiado</div>
+              </div>
+              <button type="button" onclick="copyNewDeliveredForExcel()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2 px-3 rounded-sm flex items-center justify-center gap-1.5 cursor-pointer transition">
+                <i data-lucide="copy-check" class="w-3.5 h-3.5"></i> <span id="btn-copy-delivered-label">Copiar Entregues Novos</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </section>
 
     </main>
@@ -739,7 +784,8 @@
       modalOv: null,
       labelOv: null,
       activeTab: "dashboard",
-      completedStage: "ALL"
+      completedStage: "ALL",
+      copiedDeliveredIds: []
     };
 
     function getSeedOrders() {
@@ -748,6 +794,28 @@
 
     function getLocalFallbackKey(uid) {
       return `bmw_parts_fallback_${firebaseConfig.projectId}_${uid}`;
+    }
+
+    function getLocalCopiedKey(uid) {
+      return `bmw_parts_copied_delivered_${firebaseConfig.projectId}_${uid}`;
+    }
+
+    function readCopiedDelivered(uid) {
+      try {
+        const raw = localStorage.getItem(getLocalCopiedKey(uid));
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeCopiedDelivered(uid, ids) {
+      try {
+        localStorage.setItem(getLocalCopiedKey(uid), JSON.stringify([...new Set(ids)]));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
     }
 
     function readLocalFallback(uid) {
@@ -968,6 +1036,7 @@
         shell.classList.remove("hidden");
         shell.classList.add("flex");
         document.getElementById("user-email-badge").textContent = currentUser.email || currentUser.uid;
+        state.copiedDeliveredIds = readCopiedDelivered(currentUser.uid);
         attachOrdersListener(currentUser.uid);
         renderAll();
       } else {
@@ -1387,7 +1456,11 @@
       e.stopPropagation();
       const order = state.orders.find(o => o.ov === ov);
       if (!order) return;
-      order.postArrivalStage = order.postArrivalStage === "APLICADO_NO_CARRO" ? "NO_ESTOQUE" : "APLICADO_NO_CARRO";
+      const nextStage = order.postArrivalStage === "APLICADO_NO_CARRO" ? "NO_ESTOQUE" : "APLICADO_NO_CARRO";
+      order.postArrivalStage = nextStage;
+      if (nextStage === "APLICADO_NO_CARRO" && !order.deliveredAt) {
+        order.deliveredAt = TODAY_ISO;
+      }
       await persistOrder(order);
       renderAll();
       showToast(
@@ -1625,6 +1698,9 @@
       const order = state.orders.find(o => o.ov === ov);
       if (!order) return;
       order.postArrivalStage = stage;
+      if (stage === "APLICADO_NO_CARRO" && !order.deliveredAt) {
+        order.deliveredAt = TODAY_ISO;
+      }
       await persistOrder(order);
       renderAll();
       showToast(stage === "APLICADO_NO_CARRO" ? "Marcado como Aplicado no Carro / Entregue." : "Marcado como No Estoque / Aguardando Oficina.", "success");
@@ -1971,6 +2047,151 @@
           <td class="border border-slate-300 py-2 px-2.5 text-center font-medium">${o.consultant}</td>
         </tr>
       `).join("");
+      updateDeliveredPendingUi();
+    }
+
+    function cleanTsvCell(val) {
+      return String(val || "").replace(/[\t\r\n]+/g, " ").trim();
+    }
+
+    async function copyTsvToClipboard(rows) {
+      const tsv = rows.map(r => r.map(cleanTsvCell).join("\t")).join("\n");
+      try {
+        await navigator.clipboard.writeText(tsv);
+        return true;
+      } catch (err) {
+        const ta = document.createElement("textarea");
+        ta.value = tsv;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+    }
+
+    function getPendingDeliveredOrders() {
+      const copiedSet = new Set(state.copiedDeliveredIds || []);
+      return state.orders.filter(o => {
+        const ev = evaluateOrder(o);
+        return ev.isCompleted && ev.postArrivalStage === "APLICADO_NO_CARRO" && !copiedSet.has(o.ov);
+      });
+    }
+
+    function updateDeliveredPendingUi() {
+      const pending = getPendingDeliveredOrders();
+      const badge = document.getElementById("excel-delivered-pending-badge");
+      const btnLabel = document.getElementById("btn-copy-delivered-label");
+      if (badge) {
+        if (pending.length === 0) {
+          badge.className = "text-[11px] font-mono font-semibold px-2.5 py-1 rounded-xs border bg-emerald-50 text-emerald-800 border-emerald-200";
+          badge.textContent = "Tudo em dia (0 entregues pendentes)";
+        } else {
+          badge.className = "text-[11px] font-mono font-semibold px-2.5 py-1 rounded-xs border bg-amber-50 text-amber-900 border-amber-300";
+          badge.textContent = `${pending.length} entregue(s) pendente(s) de cópia`;
+        }
+      }
+      if (btnLabel) {
+        btnLabel.textContent = pending.length > 0 ? `Copiar Entregues Novos (${pending.length})` : "Copiar Entregues Novos";
+      }
+    }
+
+    async function copyTransitForExcel() {
+      const fCons = document.getElementById("rep-consultor")?.value || "";
+      const rows = state.orders
+        .map(o => ({ o, ev: evaluateOrder(o) }))
+        .filter(({ o, ev }) => !ev.isCompleted && (!fCons || o.consultant === fCons))
+        .sort((a, b) => a.ev.arrivalSortKey - b.ev.arrivalSortKey)
+        .map(({ o, ev }) => [
+          o.ov,
+          formatBrDate(o.orderDate),
+          (o.chassis || "").slice(-7),
+          o.vehicle,
+          o.customer,
+          ev.overallForecast ? formatBrDate(ev.overallForecast) : "Sem Previsão",
+          formatReportObservation(o, ev),
+          o.consultant
+        ]);
+
+      if (rows.length === 0) {
+        showToast("Não há pedidos em trânsito para copiar.", "info");
+        return;
+      }
+
+      const ok = await copyTsvToClipboard(rows);
+      if (ok) {
+        showToast(`${rows.length} pedido(s) em trânsito copiado(s) para o Excel.`, "success");
+      } else {
+        showToast("Não foi possível copiar automaticamente.", "error");
+      }
+    }
+
+    async function copyStockForExcel() {
+      const fCons = document.getElementById("rep-consultor")?.value || "";
+      const rows = state.orders
+        .map(o => ({ o, ev: evaluateOrder(o) }))
+        .filter(({ o, ev }) => ev.isCompleted && ev.postArrivalStage === "NO_ESTOQUE" && (!fCons || o.consultant === fCons))
+        .map(({ o, ev }) => [
+          o.ov,
+          formatBrDate(ev.lastReceivedDate),
+          (o.chassis || "").slice(-7),
+          o.vehicle,
+          o.customer,
+          o.consultant
+        ]);
+
+      if (rows.length === 0) {
+        showToast("Não há pedidos em estoque para copiar.", "info");
+        return;
+      }
+
+      const ok = await copyTsvToClipboard(rows);
+      if (ok) {
+        showToast(`${rows.length} pedido(s) em estoque copiado(s) para o Excel.`, "success");
+      } else {
+        showToast("Não foi possível copiar automaticamente.", "error");
+      }
+    }
+
+    async function copyNewDeliveredForExcel() {
+      const pending = getPendingDeliveredOrders();
+      if (pending.length === 0) {
+        showToast("Nenhum pedido entregue novo pendente de cópia.", "info");
+        return;
+      }
+
+      const rows = pending.map(o => {
+        const ev = evaluateOrder(o);
+        const deliveredIso = o.deliveredAt || ev.lastReceivedDate || TODAY_ISO;
+        return [
+          o.ov,
+          formatBrDate(deliveredIso),
+          (o.chassis || "").slice(-7),
+          o.vehicle,
+          o.customer,
+          o.consultant
+        ];
+      });
+
+      const ok = await copyTsvToClipboard(rows);
+      if (ok) {
+        const nextIds = [...new Set([...(state.copiedDeliveredIds || []), ...pending.map(o => o.ov)])];
+        state.copiedDeliveredIds = nextIds;
+        if (currentUser) {
+          writeCopiedDelivered(currentUser.uid, nextIds);
+        }
+        updateDeliveredPendingUi();
+        showToast(`${rows.length} pedido(s) entregue(s) novo(s) copiado(s) e marcado(s) como copiado.`, "success");
+      } else {
+        showToast("Não foi possível copiar automaticamente.", "error");
+      }
     }
 
     function exportReportPng() {
@@ -2041,6 +2262,9 @@
       closeNewOrderModal,
       handleCreateOrder,
       renderReport,
+      copyTransitForExcel,
+      copyStockForExcel,
+      copyNewDeliveredForExcel,
       exportReportPng
     });
 
