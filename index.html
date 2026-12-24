@@ -744,7 +744,7 @@
 
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Observação</label>
-          <input type="text" id="new-obs" placeholder="Ex: Aguardando faturamento" class="w-full border border-slate-300 rounded-sm px-3 py-2 focus:outline-none focus:border-[#1C69D4]" />
+          <input type="text" id="new-obs" placeholder="Ex: Peça solicitada em garantia / urgência" class="w-full border border-slate-300 rounded-sm px-3 py-2 focus:outline-none focus:border-[#1C69D4]" />
         </div>
 
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -1645,7 +1645,7 @@
                 <span>Consultor: <strong class="text-slate-900">${order.consultant}</strong></span>
               </div>
               <div class="flex items-center gap-2 pt-1">
-                <input type="text" id="order-obs-input" value="${(order.observation || "").replace(/"/g, "&quot;")}" placeholder="Observação do pedido..." class="flex-1 text-xs border border-slate-300 rounded-sm px-2.5 py-1.5 focus:outline-none focus:border-[#1C69D4]" />
+                <input type="text" id="order-obs-input" value="${escapeHtml(order.observation || "")}" placeholder="Observação do pedido..." class="flex-1 text-xs border border-slate-300 rounded-sm px-2.5 py-1.5 focus:outline-none focus:border-[#1C69D4]" />
                 <button type="button" onclick="saveOrderObservation('${order.ov}')" class="text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-sm cursor-pointer">Salvar Obs</button>
               </div>
             </div>
@@ -1678,7 +1678,7 @@
                       <tr class="hover:bg-slate-50">
                         <td class="py-2.5 px-3">
                           <div class="font-mono font-semibold text-slate-800">OV ${order.ov}</div>
-                          <div class="text-[11px] text-slate-500">${p.description}</div>
+                          <div class="text-[11px] text-slate-500">${escapeHtml(p.description || "")}</div>
                         </td>
                         <td class="py-2.5 px-3 font-mono">${p.fatDate ? formatBrDate(p.fatDate) : (p.billed ? "Faturado" : "Pendente")}</td>
                         <td class="py-2.5 px-3 font-mono">${done ? "Chegou" : (est ? formatBrDate(est) : "—")}</td>
@@ -1704,6 +1704,66 @@
       `;
     }
 
+    // Extrai apenas a observação extra do usuário, removendo prefixos automáticos de IDS/status/faturamento
+    function extractCustomObservation(order) {
+      const explicitCustom = (order.customObservation || "").trim();
+      if (explicitCustom) return explicitCustom;
+
+      let raw = (order.observation || "").trim();
+      if (!raw) return "";
+
+      const currentIds = (order.currentIdsNumber || "").trim();
+      if (currentIds) {
+        const escapedIds = currentIds.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        raw = raw.replace(new RegExp(`^${escapedIds}(?:\\s*\\(\\d{2}\\/\\d{2}\\/\\d{2,4}\\))?\\s*(?:—|-|•)?\\s*`, "i"), "");
+      }
+      raw = raw.replace(/^IDS[\w-]*(?:\s*\(\d{2}\/\d{2}\/\d{2,4}\))?\s*(?:—|-|•)?\s*/i, "");
+      raw = raw.replace(/^(?:aguardando\s+retorno\s+do\s+ids(?:\s*\(importa[cç][aã]o\))?|aguardando\s+faturamento(?:\s*\((?:importa[cç][aã]o|brasil)\))?|aguardando\s+retorno\s+t-sara|faturado(?:\s+em\s+\d{2}\/\d{2}\/\d{2,4})?(?:\s*—\s*aguardando\s+chegada)?|pe[cç]a\s+recebida)\s*(?:—|-|•)?\s*/i, "");
+      raw = raw.replace(/\s*—\s*aguardando\s+chegada$/i, "");
+
+      const lower = raw.toLowerCase();
+      if (
+        !raw ||
+        lower === "aguardando faturamento" ||
+        lower === "aguardando faturamento (brasil)" ||
+        lower === "aguardando faturamento (importação)" ||
+        lower === "aguardando retorno do ids (importação)" ||
+        lower === "aguardando retorno t-sara" ||
+        lower === "peça recebida"
+      ) {
+        return "";
+      }
+
+      return raw.trim();
+    }
+
+    function syncOrderObservationText(order) {
+      const custom = (order.customObservation || "").trim();
+      const idsHeader = order.currentIdsNumber
+        ? `${order.currentIdsNumber}${order.idsOpenedAt ? ` (${formatBrDate(order.idsOpenedAt)})` : ""}`
+        : "";
+
+      let baseText = "";
+      if (order.initialStatus === "AGUARDANDO_RETORNO_TSARA") {
+        baseText = idsHeader ? `${idsHeader} — Aguardando retorno T-SARA` : "Aguardando retorno T-SARA";
+      } else if (order.initialStatus === "FATURADO") {
+        const fatDate = (order.parts || []).map(p => p.fatDate).filter(Boolean).sort().pop();
+        baseText = fatDate ? `Faturado em ${formatBrDate(fatDate)} — Aguardando chegada` : "Faturado — Aguardando chegada";
+      } else if (idsHeader) {
+        const isWaitingFat = order.initialStatus === "IDS_AGUARDANDO_FAT";
+        baseText = isWaitingFat
+          ? `${idsHeader} — Aguardando faturamento (Importação)`
+          : `${idsHeader} — Aguardando retorno do IDS (Importação)`;
+      } else {
+        baseText = "Aguardando faturamento (Brasil)";
+      }
+
+      order.observation = custom ? `${baseText} • ${custom}` : baseText;
+      if (order.parts && order.parts.length > 0) {
+        order.parts[0].description = order.observation;
+      }
+    }
+
     async function setOrderPostArrivalStage(ov, stage) {
       const order = state.orders.find(o => o.ov === ov);
       if (!order) return;
@@ -1720,6 +1780,7 @@
       const order = state.orders.find(o => o.ov === ov);
       if (!order) return;
       const val = document.getElementById("order-obs-input").value.trim();
+      order.customObservation = val;
       order.observation = val;
       if (order.parts && order.parts.length > 0 && val) {
         order.parts[0].description = val;
@@ -1735,10 +1796,9 @@
       if (!order) return;
       const txt = document.getElementById("note-desc").value.trim();
       if (!txt) return;
-      order.observation = order.observation ? `${order.observation} • ${txt}` : txt;
-      if (order.parts && order.parts.length > 0) {
-        order.parts[0].description = order.observation;
-      }
+      const existingCustom = extractCustomObservation(order);
+      order.customObservation = existingCustom ? `${existingCustom} • ${txt}` : txt;
+      syncOrderObservationText(order);
       await persistOrder(order);
       renderAll();
       showToast("Observação adicionada.", "success");
@@ -1753,7 +1813,7 @@
       setTimeout(() => { const el = document.getElementById("ids-ticket"); if (el) el.focus(); }, 50);
     }
 
-    // Substitui integralmente o IDS anterior e zera o prazo/previsão do ciclo vencido
+    // Substitui integralmente o IDS anterior mantendo eventual observação extra do pedido
     async function handleIdsUpdate(e, ov) {
       e.preventDefault();
       const order = state.orders.find(o => o.ov === ov);
@@ -1767,13 +1827,16 @@
       const statusText = statusMode === "AGUARDANDO_FATURAMENTO"
         ? "Aguardando faturamento (Importação)"
         : "Aguardando retorno do IDS (Importação)";
-      const updatedObs = `${ticket} (${formatBrDate(openedAt)}) — ${statusText}`;
+      const customNote = extractCustomObservation(order);
+      const baseObs = `${ticket} (${formatBrDate(openedAt)}) — ${statusText}`;
+      const updatedObs = customNote ? `${baseObs} • ${customNote}` : baseObs;
 
       order.currentIdsNumber = ticket;
       order.idsOpenedAt = openedAt;
       order.idsDeadlineAt = addDaysIso(openedAt, 10);
       order.idsAlertAt = addDaysIso(openedAt, 11);
       order.manualForecast = cajamarForecast || "";
+      order.customObservation = customNote;
       order.observation = updatedObs;
       order.initialStatus = statusMode === "AGUARDANDO_FATURAMENTO" ? "IDS_AGUARDANDO_FAT" : "IDS";
       (order.parts || []).forEach(p => {
@@ -1909,33 +1972,35 @@
       }
 
       const mode = document.querySelector('input[name="new-initial-mode"]:checked')?.value || "AGUARDANDO_BRASIL";
-      let obs = document.getElementById("new-obs").value.trim();
+      const customObs = document.getElementById("new-obs").value.trim();
       let idsNum = null;
       let idsOpened = null;
       let fatDate = null;
       let isBilled = false;
+      let baseObs = "";
 
       if (mode === "IDS_AGUARDANDO_FAT") {
         idsNum = (document.getElementById("new-ids-num").value.trim().toUpperCase()) || "IDS-PENDENTE";
         idsOpened = document.getElementById("new-ids-date").value || TODAY_ISO;
-        if (!obs) obs = `${idsNum} (${formatBrDate(idsOpened)}) — Aguardando faturamento (Importação)`;
+        baseObs = `${idsNum} (${formatBrDate(idsOpened)}) — Aguardando faturamento (Importação)`;
       } else if (mode === "IDS") {
         idsNum = (document.getElementById("new-ids-num").value.trim().toUpperCase()) || "IDS-PENDENTE";
         idsOpened = document.getElementById("new-ids-date").value || TODAY_ISO;
-        if (!obs) obs = `${idsNum} (${formatBrDate(idsOpened)}) — Aguardando retorno do IDS (Importação)`;
+        baseObs = `${idsNum} (${formatBrDate(idsOpened)}) — Aguardando retorno do IDS (Importação)`;
       } else if (mode === "TSARA") {
         const rawIds = document.getElementById("new-ids-num").value.trim().toUpperCase();
         idsNum = rawIds || null;
         idsOpened = rawIds ? (document.getElementById("new-ids-date").value || TODAY_ISO) : null;
-        if (!obs) obs = "Aguardando retorno T-SARA";
+        baseObs = idsNum ? `${idsNum} (${formatBrDate(idsOpened)}) — Aguardando retorno T-SARA` : "Aguardando retorno T-SARA";
       } else if (mode === "FATURADO") {
         fatDate = document.getElementById("new-fat-date").value || TODAY_ISO;
         isBilled = true;
-        if (!obs) obs = `Faturado em ${formatBrDate(fatDate)} — Aguardando chegada`;
-      } else if (!obs) {
-        obs = "Aguardando faturamento (Brasil)";
+        baseObs = `Faturado em ${formatBrDate(fatDate)} — Aguardando chegada`;
+      } else {
+        baseObs = "Aguardando faturamento (Brasil)";
       }
 
+      const obs = customObs ? `${baseObs} • ${customObs}` : baseObs;
       const isImport = mode === "IDS" || mode === "IDS_AGUARDANDO_FAT" || (mode === "TSARA" && Boolean(idsNum));
       const partForecast = fatDate ? addDaysIso(fatDate, 7) : null;
 
@@ -1946,6 +2011,7 @@
         consultant: document.getElementById("new-consultant").value.trim().toUpperCase(),
         chassis: document.getElementById("new-chassis").value.trim().toUpperCase(),
         vehicle: document.getElementById("new-vehicle").value.trim().toUpperCase(),
+        customObservation: customObs,
         observation: obs,
         initialStatus: mode === "TSARA" ? "AGUARDANDO_RETORNO_TSARA" : mode,
         manualForecast: "",
@@ -1955,7 +2021,7 @@
         currentIdsNumber: idsNum,
         postArrivalStage: "NO_ESTOQUE",
         parts: [{
-          id: "P1", partNumber: "PEDIDO", description: obs || "Pedido",
+          id: "P1", partNumber: "PEDIDO", description: obs,
           quantity: 1, origin: isImport ? "IMPORTACAO" : "BRASIL", unrestrictedStock: isImport ? 0 : 1,
           fatDate, estimatedArrivalDate: partForecast,
           receivedAt: null, receivedQuantity: 0, billed: isBilled
@@ -1980,84 +2046,42 @@
       showToast(`Pedido OV ${ov} criado.`, "success");
     }
 
-    // Garante que apenas o IDS atual (mais recente) seja exibido, sem concatenar IDS antigos
+    // Exibe a situação padrão (IDS + data, faturamento, T-SARA ou Brasil) e anexa a observação extra do usuário quando houver
     function formatReportObservation(o, ev) {
-      let rawObs = (o.observation || "").trim();
+      const customNote = extractCustomObservation(o);
       const currentIds = (o.currentIdsNumber || "").trim().toUpperCase();
+      const idsHeader = currentIds
+        ? `${currentIds}${o.idsOpenedAt ? ` (${formatBrDate(o.idsOpenedAt)})` : ""}`
+        : "";
 
-      if (currentIds) {
-        const idsMatches = [...rawObs.matchAll(/\bIDS[\w-]*\b(?:\s*\(\d{2}\/\d{2}\/\d{2,4}\))?/gi)].map(m => m[0]);
-        const hasOlderIds = idsMatches.some(token => !token.toUpperCase().startsWith(currentIds));
-
-        if (hasOlderIds) {
-          const statusPart = rawObs.includes("—")
-            ? rawObs.slice(rawObs.indexOf("—")).trim()
-            : rawObs.includes(" - ")
-              ? `— ${rawObs.slice(rawObs.indexOf(" - ") + 3).trim()}`
-              : "— Aguardando retorno do IDS (Importação)";
-          const idsHeader = `${currentIds}${o.idsOpenedAt ? ` (${formatBrDate(o.idsOpenedAt)})` : ""}`;
-          rawObs = `${idsHeader} ${statusPart.startsWith("—") ? statusPart : `— ${statusPart}`}`.trim();
-        }
-      }
-
-      const obsLower = rawObs.toLowerCase();
+      let baseLine = "";
+      const rawObsLower = (o.observation || "").toLowerCase();
 
       if (ev.isCompleted) {
-        return rawObs ? `Peça recebida — ${rawObs}` : "Peça recebida";
-      }
-
-      if (ev.code === "AGUARDANDO_RETORNO_TSARA" || obsLower.includes("t-sara")) {
-        if (!rawObs || obsLower === "aguardando retorno t-sara") {
-          return "Aguardando retorno T-SARA";
-        }
-        return rawObs;
-      }
-
-      if (ev.code === "FATURAMENTO_COMPLETO" || ev.code === "FATURAMENTO_PARCIAL") {
+        baseLine = "Peça recebida";
+      } else if (ev.code === "AGUARDANDO_RETORNO_TSARA" || rawObsLower.includes("t-sara")) {
+        baseLine = idsHeader ? `${idsHeader} — Aguardando retorno T-SARA` : "Aguardando retorno T-SARA";
+      } else if (ev.code === "FATURAMENTO_COMPLETO" || ev.code === "FATURAMENTO_PARCIAL") {
         const fatDate = (o.parts || []).map(p => p.fatDate).filter(Boolean).sort().pop();
+        const fatMatch = (o.observation || "").match(/FAT\s+(\d{2}\/\d{2}\/\d{2,4})/i);
         if (fatDate) {
-          return `Faturado em ${formatBrDate(fatDate)} — Aguardando chegada`;
+          baseLine = `Faturado em ${formatBrDate(fatDate)} — Aguardando chegada`;
+        } else if (fatMatch) {
+          baseLine = `Faturado em ${fatMatch[1]} — Aguardando chegada`;
+        } else {
+          baseLine = "Faturado — Aguardando chegada";
         }
-        const fatMatch = rawObs.match(/^FAT\s+(\d{2}\/\d{2}\/\d{2,4})$/i);
-        if (fatMatch) {
-          return `Faturado em ${fatMatch[1]} — Aguardando chegada`;
+      } else if (idsHeader) {
+        if (ev.code === "IDS_AGUARDANDO_FATURAMENTO" || rawObsLower.includes("aguardando faturamento")) {
+          baseLine = `${idsHeader} — Aguardando faturamento (Importação)`;
+        } else {
+          baseLine = `${idsHeader} — Aguardando retorno do IDS (Importação)`;
         }
-        if (obsLower.includes("aguardando chegada")) {
-          return rawObs;
-        }
-        return rawObs ? `${rawObs} — Aguardando chegada` : "Faturado — Aguardando chegada";
+      } else {
+        baseLine = "Aguardando faturamento (Brasil)";
       }
 
-      const plainFatMatch = rawObs.match(/^FAT\s+(\d{2}\/\d{2}\/\d{2,4})$/i);
-      if (plainFatMatch) {
-        return `Faturado em ${plainFatMatch[1]} — Aguardando chegada`;
-      }
-
-      if (o.currentIdsNumber || /^IDS\d+/i.test(rawObs)) {
-        const idsLabel = o.currentIdsNumber
-          ? `${o.currentIdsNumber}${o.idsOpenedAt ? ` (${formatBrDate(o.idsOpenedAt)})` : ""}`
-          : rawObs;
-
-        if (obsLower.includes("aguardando faturamento")) {
-          return `${idsLabel} — Aguardando faturamento (Importação)`;
-        }
-        if (/^IDS[\w-]+(\s*\(\d{2}\/\d{2}\/\d{2,4}\))?$/i.test(rawObs) || !rawObs) {
-          return `${idsLabel} — Aguardando retorno do IDS (Importação)`;
-        }
-        const alreadyHasIds = o.currentIdsNumber && rawObs.toUpperCase().includes(o.currentIdsNumber.toUpperCase());
-        return alreadyHasIds ? rawObs : `${idsLabel} — ${rawObs}`;
-      }
-
-      if (
-        !rawObs ||
-        obsLower === "aguardando faturamento" ||
-        obsLower === "aguardando faturamento (brasil)" ||
-        obsLower === "peça no brasil — aguardando faturamento"
-      ) {
-        return "Aguardando faturamento (Brasil)";
-      }
-
-      return rawObs;
+      return customNote ? `${baseLine} • ${customNote}` : baseLine;
     }
 
     function renderReport() {
@@ -2075,7 +2099,7 @@
           <td class="border border-slate-300 py-2 px-2.5 text-center font-medium">${o.vehicle}</td>
           <td class="border border-slate-300 py-2 px-2.5">${o.customer}</td>
           <td class="border border-slate-300 py-2 px-2.5 text-center font-mono font-medium">${ev.isCompleted ? "Chegou" : (ev.overallForecast ? formatBrDate(ev.overallForecast) : "Sem Previsão")}</td>
-          <td class="border border-slate-300 py-2 px-2.5">${formatReportObservation(o, ev)}</td>
+          <td class="border border-slate-300 py-2 px-2.5">${escapeHtml(formatReportObservation(o, ev))}</td>
           <td class="border border-slate-300 py-2 px-2.5 text-center font-medium">${o.consultant}</td>
         </tr>
       `).join("");
