@@ -1632,7 +1632,7 @@
               11ºd: <strong class="${ev.code === 'REABRIR_IDS' ? 'text-red-700' : 'text-slate-900'}">${formatBrDate(order.idsAlertAt)}</strong>
             </div>
           </div>
-          <form onsubmit="handleIdsUpdate(event, '${order.ov}')" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+          <form onsubmit="handleIdsUpdate(event, '${order.ov}')" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
             <div>
               <label class="block text-[10px] font-semibold text-slate-500 mb-1">Nº do IDS</label>
               <input type="text" id="ids-ticket" required placeholder="Nº do IDS" class="w-full border border-slate-300 rounded-sm px-2.5 py-2 bg-white font-mono focus:outline-none focus:border-[#1C69D4]" />
@@ -1640,6 +1640,13 @@
             <div>
               <label class="block text-[10px] font-semibold text-slate-500 mb-1">Abertura IDS</label>
               <input type="date" id="ids-opened" required value="${TODAY_ISO}" class="w-full border border-slate-300 rounded-sm px-2.5 py-2 bg-white focus:outline-none focus:border-[#1C69D4]" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-1">Situação IDS</label>
+              <select id="ids-status-mode" class="w-full border border-slate-300 rounded-sm px-2.5 py-2 bg-white focus:outline-none focus:border-[#1C69D4]">
+                <option value="AGUARDANDO_RETORNO" selected>Aguardando retorno</option>
+                <option value="AGUARDANDO_FATURAMENTO">Aguardando faturamento</option>
+              </select>
             </div>
             <div>
               <label class="block text-[10px] font-semibold text-slate-500 mb-1">Prev. Cajamar (+7d)</label>
@@ -1801,15 +1808,23 @@
       if (!order) return;
       const ticket = document.getElementById("ids-ticket").value.trim().toUpperCase();
       const openedAt = document.getElementById("ids-opened").value;
+      const statusMode = document.getElementById("ids-status-mode")?.value || "AGUARDANDO_RETORNO";
       const cajamarForecast = document.getElementById("ids-forecast").value || null;
       const goianiaForecast = cajamarForecast ? getIdsGoianiaForecast(cajamarForecast) : null;
+
+      const statusText = statusMode === "AGUARDANDO_FATURAMENTO"
+        ? "Aguardando faturamento (Importação)"
+        : "Aguardando retorno do IDS (Importação)";
+      const updatedObs = `${ticket} (${formatBrDate(openedAt)}) — ${statusText}`;
 
       order.currentIdsNumber = ticket;
       order.idsOpenedAt = openedAt;
       order.idsDeadlineAt = addDaysIso(openedAt, 10);
       order.idsAlertAt = addDaysIso(openedAt, 11);
       order.manualForecast = cajamarForecast || "";
+      order.observation = updatedObs;
       (order.parts || []).forEach(p => {
+        p.description = updatedObs;
         if (!p.fatDate && !p.billed) {
           p.estimatedArrivalDate = goianiaForecast;
         }
@@ -1821,14 +1836,15 @@
         deadlineAt: order.idsDeadlineAt,
         alertAt: order.idsAlertAt,
         cajamarForecast,
-        goianiaForecast
+        goianiaForecast,
+        notes: updatedObs
       });
       await persistOrder(order);
       renderAll();
       showToast(
         goianiaForecast
-          ? `IDS ${ticket} salvo • Prev. Goiânia: ${formatBrDate(goianiaForecast)} (+7d).`
-          : `IDS ${ticket} salvo.`,
+          ? `IDS ${ticket} salvo (${statusMode === "AGUARDANDO_FATURAMENTO" ? "Aguardando faturamento" : "Aguardando retorno"}) • Prev. Goiânia: ${formatBrDate(goianiaForecast)} (+7d).`
+          : `IDS ${ticket} salvo (${statusMode === "AGUARDANDO_FATURAMENTO" ? "Aguardando faturamento" : "Aguardando retorno"}).`,
         "success"
       );
     }
@@ -2382,4 +2398,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
