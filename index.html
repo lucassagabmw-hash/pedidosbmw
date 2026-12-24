@@ -744,7 +744,7 @@
 
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Observação</label>
-          <input type="text" id="new-obs" placeholder="Ex: Peça solicitada em garantia / urgência" class="w-full border border-slate-300 rounded-sm px-3 py-2 focus:outline-none focus:border-[#1C69D4]" />
+          <input type="text" id="new-obs" placeholder="Digite sua observação (opcional)" class="w-full border border-slate-300 rounded-sm px-3 py-2 focus:outline-none focus:border-[#1C69D4]" />
         </div>
 
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -1265,8 +1265,7 @@
         dotClass = "bg-fuchsia-600";
         rowClass = "bg-fuchsia-50/55 hover:bg-fuchsia-100/65";
       } else if (order.currentIdsNumber) {
-        const obsLower = (order.observation || "").toLowerCase();
-        const isWaitingIdsBilling = obsLower.includes("aguardando faturamento");
+        const isWaitingIdsBilling = order.initialStatus === "IDS_AGUARDANDO_FAT";
         const hasForecast = parts.some(p => p.estimatedArrivalDate) || Boolean(order.manualForecast);
         if (isWaitingIdsBilling) {
           code = "IDS_AGUARDANDO_FATURAMENTO";
@@ -1632,6 +1631,9 @@
         </div>
       ` : "";
 
+      const userObsVal = getUserObservation(order);
+      const standardLineVal = formatStandardObservation(order, ev);
+
       document.getElementById("modal-order-body").innerHTML = `
         <div class="space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
@@ -1645,7 +1647,7 @@
                 <span>Consultor: <strong class="text-slate-900">${order.consultant}</strong></span>
               </div>
               <div class="flex items-center gap-2 pt-1">
-                <input type="text" id="order-obs-input" value="${escapeHtml(order.observation || "")}" placeholder="Observação do pedido..." class="flex-1 text-xs border border-slate-300 rounded-sm px-2.5 py-1.5 focus:outline-none focus:border-[#1C69D4]" />
+                <input type="text" id="order-obs-input" value="${escapeHtml(userObsVal)}" placeholder="Observação digitada por você (opcional)..." class="flex-1 text-xs border border-slate-300 rounded-sm px-2.5 py-1.5 focus:outline-none focus:border-[#1C69D4]" />
                 <button type="button" onclick="saveOrderObservation('${order.ov}')" class="text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-sm cursor-pointer">Salvar Obs</button>
               </div>
             </div>
@@ -1678,7 +1680,7 @@
                       <tr class="hover:bg-slate-50">
                         <td class="py-2.5 px-3">
                           <div class="font-mono font-semibold text-slate-800">OV ${order.ov}</div>
-                          <div class="text-[11px] text-slate-500">${escapeHtml(p.description || "")}</div>
+                          <div class="text-[11px] text-slate-500">${escapeHtml(userObsVal ? `${standardLineVal} • ${userObsVal}` : standardLineVal)}</div>
                         </td>
                         <td class="py-2.5 px-3 font-mono">${p.fatDate ? formatBrDate(p.fatDate) : (p.billed ? "Faturado" : "Pendente")}</td>
                         <td class="py-2.5 px-3 font-mono">${done ? "Chegou" : (est ? formatBrDate(est) : "—")}</td>
@@ -1694,7 +1696,7 @@
             </div>
 
             <form onsubmit="handleAddNote(event, '${order.ov}')" class="flex items-center gap-2 text-xs pt-1">
-              <input type="text" id="note-desc" required placeholder="Adicionar observação ou informação ao pedido..." class="flex-1 border border-slate-300 rounded-sm px-3 py-2 focus:outline-none focus:border-[#1C69D4]" />
+              <input type="text" id="note-desc" required placeholder="Adicionar observação ao pedido..." class="flex-1 border border-slate-300 rounded-sm px-3 py-2 focus:outline-none focus:border-[#1C69D4]" />
               <button type="submit" class="bg-[#1C69D4] hover:bg-[#1553AA] text-white font-semibold rounded-sm px-3.5 py-2 cursor-pointer transition">+ Observação</button>
             </form>
           </div>
@@ -1704,61 +1706,54 @@
       `;
     }
 
-    // Extrai apenas a observação extra do usuário, removendo prefixos automáticos de IDS/status/faturamento
-    function extractCustomObservation(order) {
-      const explicitCustom = (order.customObservation || "").trim();
-      if (explicitCustom) return explicitCustom;
-
-      let raw = (order.observation || "").trim();
-      if (!raw) return "";
-
-      const currentIds = (order.currentIdsNumber || "").trim();
-      if (currentIds) {
-        const escapedIds = currentIds.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        raw = raw.replace(new RegExp(`^${escapedIds}(?:\\s*\\(\\d{2}\\/\\d{2}\\/\\d{2,4}\\))?\\s*(?:—|-|•)?\\s*`, "i"), "");
+    // Retorna somente a observação escrita pelo usuário (sem alterar texto nem misturar com o padrão)
+    function getUserObservation(order) {
+      if (typeof order.userObservation === "string") {
+        return order.userObservation.trim();
       }
-      raw = raw.replace(/^IDS[\w-]*(?:\s*\(\d{2}\/\d{2}\/\d{2,4}\))?\s*(?:—|-|•)?\s*/i, "");
-      raw = raw.replace(/^(?:aguardando\s+retorno\s+do\s+ids(?:\s*\(importa[cç][aã]o\))?|aguardando\s+faturamento(?:\s*\((?:importa[cç][aã]o|brasil)\))?|aguardando\s+retorno\s+t-sara|faturado(?:\s+em\s+\d{2}\/\d{2}\/\d{2,4})?(?:\s*—\s*aguardando\s+chegada)?|pe[cç]a\s+recebida)\s*(?:—|-|•)?\s*/i, "");
-      raw = raw.replace(/\s*—\s*aguardando\s+chegada$/i, "");
-
-      const lower = raw.toLowerCase();
-      if (
-        !raw ||
-        lower === "aguardando faturamento" ||
-        lower === "aguardando faturamento (brasil)" ||
-        lower === "aguardando faturamento (importação)" ||
-        lower === "aguardando retorno do ids (importação)" ||
-        lower === "aguardando retorno t-sara" ||
-        lower === "peça recebida"
-      ) {
-        return "";
+      if (typeof order.customObservation === "string") {
+        return order.customObservation.trim();
       }
-
-      return raw.trim();
+      return "";
     }
 
-    function syncOrderObservationText(order) {
-      const custom = (order.customObservation || "").trim();
-      const idsHeader = order.currentIdsNumber
-        ? `${order.currentIdsNumber}${order.idsOpenedAt ? ` (${formatBrDate(order.idsOpenedAt)})` : ""}`
+    // Gera apenas a linha padrão de situação do pedido
+    function formatStandardObservation(order, ev) {
+      const currentIds = (order.currentIdsNumber || "").trim().toUpperCase();
+      const idsHeader = currentIds
+        ? `${currentIds}${order.idsOpenedAt ? ` (${formatBrDate(order.idsOpenedAt)})` : ""}`
         : "";
+      const rawObsLower = (order.observation || "").toLowerCase();
 
-      let baseText = "";
-      if (order.initialStatus === "AGUARDANDO_RETORNO_TSARA") {
-        baseText = idsHeader ? `${idsHeader} — Aguardando retorno T-SARA` : "Aguardando retorno T-SARA";
-      } else if (order.initialStatus === "FATURADO") {
-        const fatDate = (order.parts || []).map(p => p.fatDate).filter(Boolean).sort().pop();
-        baseText = fatDate ? `Faturado em ${formatBrDate(fatDate)} — Aguardando chegada` : "Faturado — Aguardando chegada";
-      } else if (idsHeader) {
-        const isWaitingFat = order.initialStatus === "IDS_AGUARDANDO_FAT";
-        baseText = isWaitingFat
-          ? `${idsHeader} — Aguardando faturamento (Importação)`
-          : `${idsHeader} — Aguardando retorno do IDS (Importação)`;
-      } else {
-        baseText = "Aguardando faturamento (Brasil)";
+      if (ev.isCompleted) {
+        return "Peça recebida";
       }
+      if (ev.code === "AGUARDANDO_RETORNO_TSARA" || rawObsLower.includes("t-sara")) {
+        return idsHeader ? `${idsHeader} — Aguardando retorno T-SARA` : "Aguardando retorno T-SARA";
+      }
+      if (ev.code === "FATURAMENTO_COMPLETO" || ev.code === "FATURAMENTO_PARCIAL") {
+        const fatDate = (order.parts || []).map(p => p.fatDate).filter(Boolean).sort().pop();
+        if (fatDate) {
+          return `Faturado em ${formatBrDate(fatDate)} — Aguardando chegada`;
+        }
+        return "Faturado — Aguardando chegada";
+      }
+      if (idsHeader) {
+        if (ev.code === "IDS_AGUARDANDO_FATURAMENTO" || order.initialStatus === "IDS_AGUARDANDO_FAT") {
+          return `${idsHeader} — Aguardando faturamento (Importação)`;
+        }
+        return `${idsHeader} — Aguardando retorno do IDS (Importação)`;
+      }
+      return "Aguardando faturamento (Brasil)";
+    }
 
-      order.observation = custom ? `${baseText} • ${custom}` : baseText;
+    function syncOrderObservation(order) {
+      const ev = evaluateOrder(order);
+      const standardLine = formatStandardObservation(order, ev);
+      const userObs = getUserObservation(order);
+      order.userObservation = userObs;
+      order.customObservation = userObs;
+      order.observation = userObs ? `${standardLine} • ${userObs}` : standardLine;
       if (order.parts && order.parts.length > 0) {
         order.parts[0].description = order.observation;
       }
@@ -1780,11 +1775,8 @@
       const order = state.orders.find(o => o.ov === ov);
       if (!order) return;
       const val = document.getElementById("order-obs-input").value.trim();
-      order.customObservation = val;
-      order.observation = val;
-      if (order.parts && order.parts.length > 0 && val) {
-        order.parts[0].description = val;
-      }
+      order.userObservation = val;
+      syncOrderObservation(order);
       await persistOrder(order);
       renderAll();
       showToast("Observação salva.", "success");
@@ -1796,9 +1788,9 @@
       if (!order) return;
       const txt = document.getElementById("note-desc").value.trim();
       if (!txt) return;
-      const existingCustom = extractCustomObservation(order);
-      order.customObservation = existingCustom ? `${existingCustom} • ${txt}` : txt;
-      syncOrderObservationText(order);
+      const existing = getUserObservation(order);
+      order.userObservation = existing ? `${existing} • ${txt}` : txt;
+      syncOrderObservation(order);
       await persistOrder(order);
       renderAll();
       showToast("Observação adicionada.", "success");
@@ -1813,7 +1805,6 @@
       setTimeout(() => { const el = document.getElementById("ids-ticket"); if (el) el.focus(); }, 50);
     }
 
-    // Substitui integralmente o IDS anterior mantendo eventual observação extra do pedido
     async function handleIdsUpdate(e, ov) {
       e.preventDefault();
       const order = state.orders.find(o => o.ov === ov);
@@ -1824,25 +1815,18 @@
       const cajamarForecast = document.getElementById("ids-forecast").value || null;
       const goianiaForecast = cajamarForecast ? getIdsGoianiaForecast(cajamarForecast) : null;
 
-      const statusText = statusMode === "AGUARDANDO_FATURAMENTO"
-        ? "Aguardando faturamento (Importação)"
-        : "Aguardando retorno do IDS (Importação)";
-      const customNote = extractCustomObservation(order);
-      const baseObs = `${ticket} (${formatBrDate(openedAt)}) — ${statusText}`;
-      const updatedObs = customNote ? `${baseObs} • ${customNote}` : baseObs;
-
       order.currentIdsNumber = ticket;
       order.idsOpenedAt = openedAt;
       order.idsDeadlineAt = addDaysIso(openedAt, 10);
       order.idsAlertAt = addDaysIso(openedAt, 11);
       order.manualForecast = cajamarForecast || "";
-      order.customObservation = customNote;
-      order.observation = updatedObs;
       order.initialStatus = statusMode === "AGUARDANDO_FATURAMENTO" ? "IDS_AGUARDANDO_FAT" : "IDS";
+      syncOrderObservation(order);
+
       (order.parts || []).forEach(p => {
         p.origin = "IMPORTACAO";
         p.unrestrictedStock = 0;
-        p.description = updatedObs;
+        p.description = order.observation;
         if (!p.fatDate && !p.billed) {
           p.estimatedArrivalDate = goianiaForecast;
         }
@@ -1854,7 +1838,7 @@
         alertAt: order.idsAlertAt,
         cajamarForecast,
         goianiaForecast,
-        notes: updatedObs
+        notes: order.observation
       }];
       await persistOrder(order);
       renderAll();
@@ -1874,6 +1858,7 @@
       part.billed = true;
       part.fatDate = TODAY_ISO;
       part.estimatedArrivalDate = addDaysIso(TODAY_ISO, 7);
+      syncOrderObservation(order);
       await persistOrder(order);
       renderAll();
       showToast(`Marcado como faturado (${formatBrDate(part.estimatedArrivalDate)}).`, "success");
@@ -1888,6 +1873,7 @@
       part.receivedAt = TODAY_ISO;
       part.receivedQuantity = part.quantity;
       order.postArrivalStage = order.postArrivalStage || "NO_ESTOQUE";
+      syncOrderObservation(order);
       await persistOrder(order);
       renderAll();
       const afterEv = evaluateOrder(order);
@@ -1905,6 +1891,7 @@
       if (!part) return;
       part.receivedAt = null;
       part.receivedQuantity = 0;
+      syncOrderObservation(order);
       await persistOrder(order);
       renderAll();
       showToast("Pedido reaberto.", "info");
@@ -1972,35 +1959,27 @@
       }
 
       const mode = document.querySelector('input[name="new-initial-mode"]:checked')?.value || "AGUARDANDO_BRASIL";
-      const customObs = document.getElementById("new-obs").value.trim();
+      const userObs = document.getElementById("new-obs").value.trim();
       let idsNum = null;
       let idsOpened = null;
       let fatDate = null;
       let isBilled = false;
-      let baseObs = "";
 
       if (mode === "IDS_AGUARDANDO_FAT") {
         idsNum = (document.getElementById("new-ids-num").value.trim().toUpperCase()) || "IDS-PENDENTE";
         idsOpened = document.getElementById("new-ids-date").value || TODAY_ISO;
-        baseObs = `${idsNum} (${formatBrDate(idsOpened)}) — Aguardando faturamento (Importação)`;
       } else if (mode === "IDS") {
         idsNum = (document.getElementById("new-ids-num").value.trim().toUpperCase()) || "IDS-PENDENTE";
         idsOpened = document.getElementById("new-ids-date").value || TODAY_ISO;
-        baseObs = `${idsNum} (${formatBrDate(idsOpened)}) — Aguardando retorno do IDS (Importação)`;
       } else if (mode === "TSARA") {
         const rawIds = document.getElementById("new-ids-num").value.trim().toUpperCase();
         idsNum = rawIds || null;
         idsOpened = rawIds ? (document.getElementById("new-ids-date").value || TODAY_ISO) : null;
-        baseObs = idsNum ? `${idsNum} (${formatBrDate(idsOpened)}) — Aguardando retorno T-SARA` : "Aguardando retorno T-SARA";
       } else if (mode === "FATURADO") {
         fatDate = document.getElementById("new-fat-date").value || TODAY_ISO;
         isBilled = true;
-        baseObs = `Faturado em ${formatBrDate(fatDate)} — Aguardando chegada`;
-      } else {
-        baseObs = "Aguardando faturamento (Brasil)";
       }
 
-      const obs = customObs ? `${baseObs} • ${customObs}` : baseObs;
       const isImport = mode === "IDS" || mode === "IDS_AGUARDANDO_FAT" || (mode === "TSARA" && Boolean(idsNum));
       const partForecast = fatDate ? addDaysIso(fatDate, 7) : null;
 
@@ -2011,8 +1990,9 @@
         consultant: document.getElementById("new-consultant").value.trim().toUpperCase(),
         chassis: document.getElementById("new-chassis").value.trim().toUpperCase(),
         vehicle: document.getElementById("new-vehicle").value.trim().toUpperCase(),
-        customObservation: customObs,
-        observation: obs,
+        userObservation: userObs,
+        customObservation: userObs,
+        observation: userObs,
         initialStatus: mode === "TSARA" ? "AGUARDANDO_RETORNO_TSARA" : mode,
         manualForecast: "",
         idsOpenedAt: idsOpened,
@@ -2021,7 +2001,7 @@
         currentIdsNumber: idsNum,
         postArrivalStage: "NO_ESTOQUE",
         parts: [{
-          id: "P1", partNumber: "PEDIDO", description: obs,
+          id: "P1", partNumber: "PEDIDO", description: userObs || "Pedido",
           quantity: 1, origin: isImport ? "IMPORTACAO" : "BRASIL", unrestrictedStock: isImport ? 0 : 1,
           fatDate, estimatedArrivalDate: partForecast,
           receivedAt: null, receivedQuantity: 0, billed: isBilled
@@ -2029,10 +2009,11 @@
         idsHistory: idsNum ? [{
           ticketNumber: idsNum, openedAt: idsOpened,
           deadlineAt: addDaysIso(idsOpened, 10), alertAt: addDaysIso(idsOpened, 11),
-          forecastDate: null, notes: obs
+          forecastDate: null, notes: userObs
         }] : []
       };
 
+      syncOrderObservation(newOrder);
       state.orders.unshift(newOrder);
       await persistOrder(newOrder);
       closeNewOrderModal();
@@ -2046,42 +2027,11 @@
       showToast(`Pedido OV ${ov} criado.`, "success");
     }
 
-    // Exibe a situação padrão (IDS + data, faturamento, T-SARA ou Brasil) e anexa a observação extra do usuário quando houver
+    // Monta a célula de Observação: linha padrão + (se houver observação digitada) " • " + exatamente o que foi digitado
     function formatReportObservation(o, ev) {
-      const customNote = extractCustomObservation(o);
-      const currentIds = (o.currentIdsNumber || "").trim().toUpperCase();
-      const idsHeader = currentIds
-        ? `${currentIds}${o.idsOpenedAt ? ` (${formatBrDate(o.idsOpenedAt)})` : ""}`
-        : "";
-
-      let baseLine = "";
-      const rawObsLower = (o.observation || "").toLowerCase();
-
-      if (ev.isCompleted) {
-        baseLine = "Peça recebida";
-      } else if (ev.code === "AGUARDANDO_RETORNO_TSARA" || rawObsLower.includes("t-sara")) {
-        baseLine = idsHeader ? `${idsHeader} — Aguardando retorno T-SARA` : "Aguardando retorno T-SARA";
-      } else if (ev.code === "FATURAMENTO_COMPLETO" || ev.code === "FATURAMENTO_PARCIAL") {
-        const fatDate = (o.parts || []).map(p => p.fatDate).filter(Boolean).sort().pop();
-        const fatMatch = (o.observation || "").match(/FAT\s+(\d{2}\/\d{2}\/\d{2,4})/i);
-        if (fatDate) {
-          baseLine = `Faturado em ${formatBrDate(fatDate)} — Aguardando chegada`;
-        } else if (fatMatch) {
-          baseLine = `Faturado em ${fatMatch[1]} — Aguardando chegada`;
-        } else {
-          baseLine = "Faturado — Aguardando chegada";
-        }
-      } else if (idsHeader) {
-        if (ev.code === "IDS_AGUARDANDO_FATURAMENTO" || rawObsLower.includes("aguardando faturamento")) {
-          baseLine = `${idsHeader} — Aguardando faturamento (Importação)`;
-        } else {
-          baseLine = `${idsHeader} — Aguardando retorno do IDS (Importação)`;
-        }
-      } else {
-        baseLine = "Aguardando faturamento (Brasil)";
-      }
-
-      return customNote ? `${baseLine} • ${customNote}` : baseLine;
+      const standardLine = formatStandardObservation(o, ev);
+      const userObs = getUserObservation(o);
+      return userObs ? `${standardLine} • ${userObs}` : standardLine;
     }
 
     function renderReport() {
