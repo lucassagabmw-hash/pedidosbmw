@@ -34,7 +34,6 @@
       background: linear-gradient(90deg, #0066B1 0%, #0066B1 33.33%, #1C305C 33.33%, #1C305C 66.66%, #D32F2F 66.66%, #D32F2F 100%);
     }
 
-    /* Architectural luxury dealer portal backdrop */
     .dealer-portal-bg {
       background-color: #0A0C0F;
       background-image:
@@ -49,7 +48,6 @@
       box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72);
     }
 
-    /* Etiqueta de Prateleira — idêntica ao PDF Cópia de CESTA 01.pdf (OpenSans-Bold 25.68pt, A4) */
     .shelf-label-text {
       font-family: 'Open Sans', 'Inter', Arial, sans-serif;
       font-weight: 700;
@@ -118,7 +116,6 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ÁREA OCULTA EXCLUSIVA PARA IMPRESSÃO / PDF DA ETIQUETA DE PRATELEIRA -->
   <div id="print-label-area" aria-hidden="true"></div>
 
   <!-- ==================== LUXURY DEALER LOGIN PORTAL ==================== -->
@@ -127,11 +124,9 @@
       <div class="bmw-accent-bar"></div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12">
-        <!-- Left Institutional Dealer Column -->
         <div class="lg:col-span-6 bg-[#0C0F14] p-7 sm:p-10 border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col justify-between">
           <div>
             <div class="flex items-center gap-4">
-              <!-- Official-style BMW Roundel SVG -->
               <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
                 <circle cx="32" cy="32" r="30" fill="#0A0C0F" stroke="#FFFFFF" stroke-width="2.2"/>
                 <circle cx="32" cy="32" r="19.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="0.9"/>
@@ -143,7 +138,7 @@
               </svg>
               <div>
                 <p class="text-[10px] font-mono uppercase tracking-[0.22em] text-slate-400">Saga BMW Goiânia</p>
-                <h1 class="text-xl font-bold tracking-tight text-white mt-0.5">BMW Parts Control</h1>
+                <h1 class="text-xl font-bold tracking-tight text-white mt-0.5">Pedidos de Peças</h1>
               </div>
             </div>
 
@@ -172,11 +167,10 @@
 
           <div class="mt-10 pt-4 border-t border-white/[0.08] flex items-center justify-between text-[11px] font-mono text-slate-500">
             <span>SAGA BMW • PÓS-VENDAS</span>
-            <span id="login-today-label">22/12/2026</span>
+            <span id="login-today-label">24/12/2026</span>
           </div>
         </div>
 
-        <!-- Right Corporate Sign-In Column -->
         <div class="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-center bg-[#11151C]">
           <div class="flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4 mb-6">
             <div>
@@ -193,7 +187,6 @@
             </div>
           </div>
 
-          <!-- Error / Feedback Banner -->
           <div id="auth-error-box" class="hidden mb-5 px-3.5 py-2.5 rounded-sm bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs flex items-start gap-2.5">
             <i data-lucide="alert-circle" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
             <span id="auth-error-text"></span>
@@ -280,7 +273,6 @@
   <!-- ==================== PROTECTED APPLICATION SHELL ==================== -->
   <div id="app-shell" class="hidden min-h-screen flex-col">
 
-    <!-- TOP BAR -->
     <header class="bg-[#0A0C0F] text-white no-print sticky top-0 z-30 shadow-sm">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3.5 shrink-0">
@@ -295,7 +287,7 @@
           </svg>
           <div class="leading-tight">
             <div class="flex items-center gap-2">
-              <span class="font-bold tracking-tight text-[15px] text-white">BMW Parts Control</span>
+              <span class="font-bold tracking-tight text-[15px] text-white">Pedidos de Peças</span>
               <span class="hidden sm:inline-block text-[10px] font-mono font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded-xs bg-white/10 text-slate-300 border border-white/10">Pós-Vendas</span>
             </div>
             <p class="text-[11px] text-slate-400">Saga BMW Goiânia</p>
@@ -318,7 +310,7 @@
           <span id="user-email-badge" class="hidden xl:inline-block text-[11px] font-mono text-slate-300 bg-white/5 border border-white/10 px-2.5 py-1.5 rounded-sm max-w-[210px] truncate"></span>
           <div class="hidden lg:flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-sm px-2.5 py-1.5 text-[11px] text-slate-300 font-mono">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
-            <span id="header-date-label">22/12/2026</span>
+            <span id="header-date-label">24/12/2026</span>
           </div>
           <button onclick="openNewOrderModal()" class="bg-[#1C69D4] hover:bg-[#1553AA] text-white text-xs font-semibold px-3.5 py-2 rounded-sm flex items-center gap-1.5 transition cursor-pointer">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i> Novo Pedido
@@ -337,7 +329,6 @@
       <div class="bmw-accent-bar"></div>
     </header>
 
-    <!-- MAIN -->
     <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-5">
 
       <!-- ==================== TAB 1: DASHBOARD ==================== -->
@@ -473,7 +464,7 @@
                 <div class="text-sm font-bold tracking-wide whitespace-nowrap">ACOMPANHAMENTO DE PEDIDO DE PEÇAS - SAGA BMW</div>
               </div>
               <div id="report-export-stamp" class="text-[11px] font-mono text-slate-300 text-right whitespace-nowrap shrink-0">
-                Baixado em 22/12/2026 às 20:53:00
+                Baixado em 24/12/2026 às 15:00:00
               </div>
             </div>
             <div class="bmw-accent-bar"></div>
@@ -521,7 +512,7 @@
                 <div class="text-sm font-bold tracking-wide whitespace-nowrap">PEDIDOS QUE JÁ CHEGARAM — NO ESTOQUE</div>
               </div>
               <div id="stock-report-export-stamp" class="text-[11px] font-mono text-slate-300 text-right whitespace-nowrap shrink-0">
-                Atualizado em 23/12/2026
+                Atualizado em 24/12/2026
               </div>
             </div>
             <div class="bmw-accent-bar"></div>
@@ -612,7 +603,7 @@
     </div>
   </div>
 
-  <!-- MODAL: ETIQUETA DE PRATELEIRA (PRÉ-VISUALIZAÇÃO & IMPRESSÃO/PDF) -->
+  <!-- MODAL: ETIQUETA DE PRATELEIRA -->
   <div id="modal-shelf-label" class="fixed inset-0 bg-slate-950/70 backdrop-blur-[1px] hidden items-center justify-center z-50 p-4 no-print">
     <div class="bg-white rounded-sm max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-[#0A0C0F] text-white px-5 py-3.5 flex items-center justify-between">
@@ -662,7 +653,6 @@
     </div>
   </div>
 
-  <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
   <!-- MODAL: NOVO PEDIDO -->
@@ -785,7 +775,6 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Firebase Web App configuration for project pedidosbmw-7fb4b
     const firebaseConfig = {
       apiKey: "AIzaSyCbhCcn97rm_yYS0f0XqbEr-MB9LBivIvU",
       authDomain: "pedidosbmw-7fb4b.firebaseapp.com",
@@ -818,7 +807,6 @@
     let currentUser = null;
     let unsubscribeOrders = null;
 
-    // Application state starts empty so every order is created by the authenticated user
     let state = {
       orders: [],
       modalOv: null,
@@ -853,9 +841,7 @@
     function writeCopiedDelivered(uid, ids) {
       try {
         localStorage.setItem(getLocalCopiedKey(uid), JSON.stringify([...new Set(ids)]));
-      } catch (e) {
-        // Ignore storage quota errors
-      }
+      } catch (e) {}
     }
 
     function readLocalFallback(uid) {
@@ -870,9 +856,7 @@
     function writeLocalFallback(uid, orders) {
       try {
         localStorage.setItem(getLocalFallbackKey(uid), JSON.stringify(orders));
-      } catch (e) {
-        // Ignore storage quota errors
-      }
+      } catch (e) {}
     }
 
     function getUserOrdersCollection(uid) {
@@ -1093,8 +1077,6 @@
       lucide.createIcons();
     });
 
-    // ==================== ETIQUETA DE PRATELEIRA (PDF / IMPRESSÃO) ====================
-
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -1158,8 +1140,6 @@
       window.print();
       setTimeout(cleanup, 1200);
     }
-
-    // ==================== DOMAIN & UI FUNCTIONS ====================
 
     function getCurrentTimestampLabel() {
       const now = new Date();
@@ -1385,16 +1365,11 @@
 
     function renderAll() {
       populateDropdownFilters();
-      updateCompletedBadge();
       renderPriorityTable();
       renderCompletedTable();
       renderReport();
       if (state.modalOv) renderOrderModalContent();
       lucide.createIcons();
-    }
-
-    function updateCompletedBadge() {
-      // Contador removido conforme solicitado
     }
 
     function populateDropdownFilters() {
@@ -1601,7 +1576,7 @@
       const idsSectionHtml = ev.showIdsSection ? `
         <div class="bg-slate-50 border border-slate-200 rounded-sm p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h4 class="font-bold text-xs text-slate-800">IDS</h4>
+            <h4 class="font-bold text-xs text-slate-800">IDS Vigente</h4>
             <div class="text-[11px] font-mono text-slate-600">
               Atual: <strong class="text-slate-900">${order.currentIdsNumber || "—"}</strong> &bull;
               11ºd: <strong class="${ev.code === 'REABRIR_IDS' ? 'text-red-700' : 'text-slate-900'}">${formatBrDate(order.idsAlertAt)}</strong>
@@ -1609,11 +1584,11 @@
           </div>
           <form onsubmit="handleIdsUpdate(event, '${order.ov}')" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs">
             <div>
-              <label class="block text-[10px] font-semibold text-slate-500 mb-1">Nº do IDS</label>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-1">Novo Nº do IDS</label>
               <input type="text" id="ids-ticket" required placeholder="Nº do IDS" class="w-full border border-slate-300 rounded-sm px-2.5 py-2 bg-white font-mono focus:outline-none focus:border-[#1C69D4]" />
             </div>
             <div>
-              <label class="block text-[10px] font-semibold text-slate-500 mb-1">Abertura IDS</label>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-1">Abertura Novo IDS</label>
               <input type="date" id="ids-opened" required value="${TODAY_ISO}" class="w-full border border-slate-300 rounded-sm px-2.5 py-2 bg-white focus:outline-none focus:border-[#1C69D4]" />
             </div>
             <div>
@@ -1628,7 +1603,7 @@
               <input type="date" id="ids-forecast" class="w-full border border-slate-300 rounded-sm px-2.5 py-2 bg-white focus:outline-none focus:border-[#1C69D4]" />
             </div>
             <div class="flex items-end">
-              <button type="submit" class="w-full bg-[#0A0C0F] hover:bg-slate-800 text-white font-semibold rounded-sm px-3 py-2 cursor-pointer transition">Salvar IDS</button>
+              <button type="submit" class="w-full bg-[#0A0C0F] hover:bg-slate-800 text-white font-semibold rounded-sm px-3 py-2 cursor-pointer transition">Substituir IDS</button>
             </div>
           </form>
         </div>
@@ -1778,6 +1753,7 @@
       setTimeout(() => { const el = document.getElementById("ids-ticket"); if (el) el.focus(); }, 50);
     }
 
+    // Substitui integralmente o IDS anterior e zera o prazo/previsão do ciclo vencido
     async function handleIdsUpdate(e, ov) {
       e.preventDefault();
       const order = state.orders.find(o => o.ov === ov);
@@ -1821,8 +1797,8 @@
       renderAll();
       showToast(
         goianiaForecast
-          ? `Novo IDS ${ticket} salvo (${statusMode === "AGUARDANDO_FATURAMENTO" ? "Aguardando faturamento" : "Aguardando retorno"}) • Prev. Goiânia: ${formatBrDate(goianiaForecast)} (+7d).`
-          : `Novo IDS ${ticket} salvo (${statusMode === "AGUARDANDO_FATURAMENTO" ? "Aguardando faturamento" : "Aguardando retorno"}).`,
+          ? `IDS ${ticket} substituiu o anterior • Prev. Goiânia: ${formatBrDate(goianiaForecast)} (+7d).`
+          : `IDS ${ticket} substituiu o anterior • Novo prazo de 10 dias iniciado.`,
         "success"
       );
     }
@@ -2004,8 +1980,26 @@
       showToast(`Pedido OV ${ov} criado.`, "success");
     }
 
+    // Garante que apenas o IDS atual (mais recente) seja exibido, sem concatenar IDS antigos
     function formatReportObservation(o, ev) {
-      const rawObs = (o.observation || "").trim();
+      let rawObs = (o.observation || "").trim();
+      const currentIds = (o.currentIdsNumber || "").trim().toUpperCase();
+
+      if (currentIds) {
+        const idsMatches = [...rawObs.matchAll(/\bIDS[\w-]*\b(?:\s*\(\d{2}\/\d{2}\/\d{2,4}\))?/gi)].map(m => m[0]);
+        const hasOlderIds = idsMatches.some(token => !token.toUpperCase().startsWith(currentIds));
+
+        if (hasOlderIds) {
+          const statusPart = rawObs.includes("—")
+            ? rawObs.slice(rawObs.indexOf("—")).trim()
+            : rawObs.includes(" - ")
+              ? `— ${rawObs.slice(rawObs.indexOf(" - ") + 3).trim()}`
+              : "— Aguardando retorno do IDS (Importação)";
+          const idsHeader = `${currentIds}${o.idsOpenedAt ? ` (${formatBrDate(o.idsOpenedAt)})` : ""}`;
+          rawObs = `${idsHeader} ${statusPart.startsWith("—") ? statusPart : `— ${statusPart}`}`.trim();
+        }
+      }
+
       const obsLower = rawObs.toLowerCase();
 
       if (ev.isCompleted) {
