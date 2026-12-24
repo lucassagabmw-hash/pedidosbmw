@@ -1817,20 +1817,23 @@
         : "Aguardando retorno do IDS (Importação)";
       const updatedObs = `${ticket} (${formatBrDate(openedAt)}) — ${statusText}`;
 
+      // Desconsidera o IDS anterior substituindo estado, histórico e previsão do ciclo atual
       order.currentIdsNumber = ticket;
       order.idsOpenedAt = openedAt;
       order.idsDeadlineAt = addDaysIso(openedAt, 10);
       order.idsAlertAt = addDaysIso(openedAt, 11);
       order.manualForecast = cajamarForecast || "";
       order.observation = updatedObs;
+      order.initialStatus = statusMode === "AGUARDANDO_FATURAMENTO" ? "IDS_AGUARDANDO_FAT" : "IDS";
       (order.parts || []).forEach(p => {
+        p.origin = "IMPORTACAO";
+        p.unrestrictedStock = 0;
         p.description = updatedObs;
         if (!p.fatDate && !p.billed) {
           p.estimatedArrivalDate = goianiaForecast;
         }
       });
-      order.idsHistory = order.idsHistory || [];
-      order.idsHistory.push({
+      order.idsHistory = [{
         ticketNumber: ticket,
         openedAt,
         deadlineAt: order.idsDeadlineAt,
@@ -1838,13 +1841,13 @@
         cajamarForecast,
         goianiaForecast,
         notes: updatedObs
-      });
+      }];
       await persistOrder(order);
       renderAll();
       showToast(
         goianiaForecast
-          ? `IDS ${ticket} salvo (${statusMode === "AGUARDANDO_FATURAMENTO" ? "Aguardando faturamento" : "Aguardando retorno"}) • Prev. Goiânia: ${formatBrDate(goianiaForecast)} (+7d).`
-          : `IDS ${ticket} salvo (${statusMode === "AGUARDANDO_FATURAMENTO" ? "Aguardando faturamento" : "Aguardando retorno"}).`,
+          ? `Novo IDS ${ticket} salvo (${statusMode === "AGUARDANDO_FATURAMENTO" ? "Aguardando faturamento" : "Aguardando retorno"}) • Prev. Goiânia: ${formatBrDate(goianiaForecast)} (+7d).`
+          : `Novo IDS ${ticket} salvo (${statusMode === "AGUARDANDO_FATURAMENTO" ? "Aguardando faturamento" : "Aguardando retorno"}).`,
         "success"
       );
     }
