@@ -516,10 +516,15 @@
                 <line x1="32" y1="12.5" x2="32" y2="51.5" stroke="#0A0C0F" stroke-width="1.4"/>
                 <line x1="12.5" y1="32" x2="51.5" y2="32" stroke="#0A0C0F" stroke-width="1.4"/>
               </svg>
-              <div class="text-sm font-bold tracking-wide whitespace-nowrap">PEDIDOS NO ESTOQUE - AGUARDANDO OFICINA - SAGA BMW</div>
+              <div class="text-sm font-bold tracking-wide whitespace-nowrap">PEDIDOS NO ESTOQUE</div>
             </div>
-            <div id="stock-report-export-stamp" class="text-[11px] font-mono text-slate-300 text-right whitespace-nowrap shrink-0">
-              Atualizado em 23/12/2026
+            <div class="flex items-center gap-3 shrink-0">
+              <div id="stock-report-export-stamp" class="text-[11px] font-mono text-slate-300 text-right whitespace-nowrap">
+                Atualizado em 23/12/2026
+              </div>
+              <button type="button" onclick="exportStockReportPng()" title="Baixar PNG de Pedidos no estoque" class="no-print bg-[#1C69D4] hover:bg-[#1553AA] text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-sm flex items-center gap-1 cursor-pointer transition">
+                <i data-lucide="download" class="w-3 h-3"></i> Baixar PNG
+              </button>
             </div>
           </div>
           <div class="bmw-accent-bar"></div>
@@ -532,7 +537,6 @@
                   <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">CHASSI</th>
                   <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">VEÍCULO</th>
                   <th class="border border-slate-300 py-2.5 px-2.5 text-left font-semibold whitespace-nowrap">CLIENTE</th>
-                  <th class="border border-slate-300 py-2.5 px-2.5 text-left font-semibold whitespace-nowrap">SITUAÇÃO</th>
                   <th class="border border-slate-300 py-2.5 px-2.5 text-center font-semibold whitespace-nowrap">CONSULTOR</th>
                 </tr>
               </thead>
@@ -2094,7 +2098,7 @@
       const stockTbody = document.getElementById("stock-report-tbody");
       if (stockTbody) {
         stockTbody.innerHTML = stockRows.length === 0
-          ? `<tr><td colspan="7" class="border border-slate-300 py-4 px-3 text-center text-slate-400 italic">Nenhum pedido no estoque aguardando oficina no momento.</td></tr>`
+          ? `<tr><td colspan="6" class="border border-slate-300 py-4 px-3 text-center text-slate-400 italic">Nenhum pedido no estoque no momento.</td></tr>`
           : stockRows.map(({ o, ev }) => `
             <tr class="even:bg-slate-50/50">
               <td class="border border-slate-300 py-2 px-2.5 text-center font-mono font-semibold">${o.ov}</td>
@@ -2102,7 +2106,6 @@
               <td class="border border-slate-300 py-2 px-2.5 text-center font-mono">${(o.chassis || "").slice(-7)}</td>
               <td class="border border-slate-300 py-2 px-2.5 text-center font-medium">${o.vehicle}</td>
               <td class="border border-slate-300 py-2 px-2.5">${o.customer}</td>
-              <td class="border border-slate-300 py-2 px-2.5">No estoque — aguardando oficina</td>
               <td class="border border-slate-300 py-2 px-2.5 text-center font-medium">${o.consultant}</td>
             </tr>
           `).join("");
@@ -2290,6 +2293,42 @@
         .catch(() => showToast("Erro ao gerar PNG.", "error"));
     }
 
+    function exportStockReportPng() {
+      const stampEl = document.getElementById("stock-report-export-stamp");
+      const cardEl = document.getElementById("stock-report-card");
+      if (!cardEl) return;
+      const generatedAt = getCurrentTimestampLabel();
+      if (stampEl) stampEl.textContent = `Baixado em ${generatedAt}`;
+
+      const rect = cardEl.getBoundingClientRect();
+      const exportWidth = Math.ceil(Math.max(cardEl.scrollWidth, rect.width));
+      const exportHeight = Math.ceil(Math.max(cardEl.scrollHeight, rect.height));
+
+      htmlToImage.toPng(cardEl, {
+        backgroundColor: "#ffffff",
+        pixelRatio: 2,
+        width: exportWidth,
+        height: exportHeight,
+        filter: (node) => !(node?.classList && node.classList.contains("no-print")),
+        style: {
+          margin: "0",
+          maxWidth: "none",
+          width: `${exportWidth}px`,
+          height: `${exportHeight}px`,
+          overflow: "visible"
+        }
+      })
+        .then(dataUrl => {
+          const a = document.createElement("a");
+          const fileStamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+          a.download = `pedidos-no-estoque-saga-bmw-${fileStamp}.png`;
+          a.href = dataUrl;
+          a.click();
+          showToast(`PNG de Pedidos no estoque baixado (${generatedAt}).`, "success");
+        })
+        .catch(() => showToast("Erro ao gerar PNG do estoque.", "error"));
+    }
+
     Object.assign(window, {
       getSeedOrders,
       setAuthMode,
@@ -2327,7 +2366,8 @@
       copyTransitForExcel,
       copyStockForExcel,
       copyNewDeliveredForExcel,
-      exportReportPng
+      exportReportPng,
+      exportStockReportPng
     });
 
     lucide.createIcons();
