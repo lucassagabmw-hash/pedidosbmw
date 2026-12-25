@@ -1686,7 +1686,7 @@
                         <td class="py-2.5 px-3 font-mono">${p.fatDate ? formatBrDate(p.fatDate) : (p.billed ? "Faturado" : "Pendente")}</td>
                         <td class="py-2.5 px-3 font-mono">${done ? "Chegou" : (est ? formatBrDate(est) : "—")}</td>
                         <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1.5">
-                          ${!done ? `<button onclick="markPartBilled('${order.ov}', '${p.id}')" class="bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-sm text-[11px] font-semibold cursor-pointer">Marcar Faturado</button>` : ""}
+                          ${!done ? `<span class="inline-flex items-center gap-1"><input type="date" id="fat-date-${order.ov}-${p.id}" value="${p.fatDate || TODAY_ISO}" class="border border-slate-300 rounded-sm px-1.5 py-0.5 text-[11px] font-mono bg-white focus:outline-none focus:border-[#1C69D4]" /><button type="button" onclick="markPartBilled('${order.ov}', '${p.id}')" class="bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-sm text-[11px] font-semibold cursor-pointer">${p.fatDate ? "Atualizar Fat." : "Marcar Faturado"}</button></span>` : ""}
                           ${!done ? `<button onclick="markPartReceived('${order.ov}', '${p.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-sm text-[11px] font-semibold cursor-pointer">Marcar que Chegou</button>` : `<button onclick="undoPartReceived('${order.ov}', '${p.id}')" class="bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 px-2.5 py-1 rounded-sm text-[11px] font-medium cursor-pointer">Reabrir</button>`}
                         </td>
                       </tr>
@@ -1854,13 +1854,15 @@
       if (!order) return;
       const part = (order.parts || []).find(p => p.id === partId);
       if (!part) return;
+      const dateInput = document.getElementById(`fat-date-${ov}-${partId}`);
+      const billedDate = (dateInput && dateInput.value) ? dateInput.value : TODAY_ISO;
       part.billed = true;
-      part.fatDate = TODAY_ISO;
-      part.estimatedArrivalDate = addDaysIso(TODAY_ISO, 7);
+      part.fatDate = billedDate;
+      part.estimatedArrivalDate = addDaysIso(billedDate, 7);
       syncOrderObservation(order);
       await persistOrder(order);
       renderAll();
-      showToast(`Marcado como faturado (${formatBrDate(part.estimatedArrivalDate)}).`, "success");
+      showToast(`Faturado em ${formatBrDate(billedDate)} (prev. ${formatBrDate(part.estimatedArrivalDate)}).`, "success");
     }
 
     async function markPartReceived(ov, partId) {
